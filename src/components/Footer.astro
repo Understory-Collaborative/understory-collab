@@ -8,7 +8,7 @@ import './Footer.css'
 // Set at build time. The site rebuilds on every blog sync, so it rolls over in January.
 const currentYear = new Date().getFullYear()
 
-// Understory's own profiles. Each link shows its name beside the icon, never the icon alone.
+// Understory's own profiles. Icons only on screen; each link keeps its name for screen readers.
 const SOCIAL_LINKS = [
   { name: 'LinkedIn', icon: 'linkedin', url: 'https://www.linkedin.com/company/understory-collaborative' },
   { name: 'YouTube', icon: 'youtube', url: 'https://www.youtube.com/@understorycollab' },
@@ -42,8 +42,8 @@ const SOCIAL_LINKS = [
           {SOCIAL_LINKS.map((link) => (
             <li>
               <a href={link.url}>
-                <LucideIcon name={link.icon} />
-                <span>{link.name}</span>
+                <LucideIcon name={link.icon} size={20} />
+                <span class="sr-only">Understory Collaborative on {link.name}</span>
               </a>
             </li>
           ))}
