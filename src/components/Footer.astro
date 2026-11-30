@@ -2,10 +2,17 @@
 // Site footer. Static markup, except the newsletter form, which stays a React island
 // and loads its JavaScript only when the footer scrolls into view.
 import SubscribeForm from './SubscribeForm.jsx'
+import LucideIcon from './LucideIcon.astro'
 import './Footer.css'
 
 // Set at build time. The site rebuilds on every blog sync, so it rolls over in January.
 const currentYear = new Date().getFullYear()
+
+// Understory's own profiles. Icons only on screen; each link keeps its name for screen readers.
+const SOCIAL_LINKS = [
+  { name: 'LinkedIn', icon: 'linkedin', url: 'https://www.linkedin.com/company/understory-collaborative' },
+  { name: 'YouTube', icon: 'youtube', url: 'https://www.youtube.com/@understorycollab' },
+] as const
 ---
 <footer class="footer">
   <div class="footer-container">
@@ -31,6 +38,16 @@ const currentYear = new Date().getFullYear()
     <div class="footer-bottom">
       <div class="footer-contact">
         <a href="mailto:contact@understorycollab.com">contact@understorycollab.com</a>
+        <ul class="footer-social" role="list" aria-label="Understory Collaborative on social media">
+          {SOCIAL_LINKS.map((link) => (
+            <li>
+              <a href={link.url}>
+                <LucideIcon name={link.icon} size={20} />
+                <span class="sr-only">Understory Collaborative on {link.name}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div class="footer-bottom-links">
