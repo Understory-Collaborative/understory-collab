@@ -36,7 +36,7 @@ const ctaQuestion = episode.cta[0].slice(0, episode.cta[0].indexOf('?') + 1)
     <section class="podcast-section" aria-labelledby="listen-heading">
       <div class="section-container">
         <h2 id="listen-heading">Listen</h2>
-        <audio id="episode-audio" controls preload="none" src={audioUrl(episode)} data-episode={episode.number}>
+        <audio id="episode-audio" controls preload="metadata" src={audioUrl(episode)} data-episode={episode.number}>
           <a href={audioUrl(episode)}>Download the episode</a>
         </audio>
         <ListenBadges />
