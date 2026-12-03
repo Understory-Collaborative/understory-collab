@@ -54,5 +54,35 @@ export const DRIVE_PROFILES = [
     "photoAlt": "Hedcut portrait of webs",
     "photoHash": "b4bead205f2a",
     "draft": false
+  },
+  {
+    "slug": "verena",
+    "name": "Verena",
+    "alternateName": "Verena Bryan",
+    "role": "Co-founder",
+    "tpmType": "conductor",
+    "elsewhere": [
+      {
+        "name": "LinkedIn",
+        "url": "https://www.linkedin.com/in/verena-bryan/"
+      }
+    ],
+    "sameAs": [
+      "https://www.linkedin.com/in/verena-bryan/"
+    ],
+    "aliases": [],
+    "bio": [
+      "Verena Bryan is a strategist, humane technologist, and teacher at heart who has a particular fondness for untangling organizational messes.",
+      "She has spent more than twenty years across education and technology, first teaching children and then discovering that adults need many of the same things: clear directions, meaningful feedback, and occasionally a little encouragement.",
+      "Her career has taken her through classroom teaching, instructional coaching, product management, customer success, and organizational consulting. She holds master's degrees in Education and Leadership.",
+      "Verena is driven by curiosity, a love of systems thinking, and the belief that technology should make life better for humans, not the other way around. She's usually the person in the room asking, \"But what problem are we actually trying to solve?\"",
+      "Outside of Understory, she runs her own consulting practice, serves as her community president, and coaches Special Olympics."
+    ],
+    "driveId": "1OJZMA1lhy0yTGQbM-LNpH7ekt0z4LH_--sJ1polB-k0",
+    "updated": "2026-12-02",
+    "photo": "/team/verena-5aa9036348eb.webp",
+    "photoAlt": "Hedcut portrait of Verena",
+    "photoHash": "5aa9036348eb",
+    "draft": true
   }
 ]
