@@ -14,6 +14,11 @@
   max-width: 64rem;
 }
 
+.booking-step + .booking-step {
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border-subtle);
+}
+
 .booking-step {
   display: flex;
   flex-direction: column;
@@ -32,11 +37,10 @@
   margin-bottom: var(--space-2);
 }
 
-.booking-step-title:focus-visible,
-.booking-sub:focus-visible,
-.booking h1:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-color);
-  outline-offset: var(--focus-ring-offset);
+/* Headings get focus from script (to move screen readers along), not from Tab, so they
+   show no focus box. */
+.booking [tabindex='-1']:focus {
+  outline: none;
 }
 
 /* Step label is text, so the order never depends on color. */
