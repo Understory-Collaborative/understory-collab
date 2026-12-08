@@ -14,13 +14,13 @@ export const BOOKING_MEMBERS = [
     // IANA time zone the working hours below are in.
     timeZone: 'America/Los_Angeles',
     // Bookable hours per weekday (0 = Sunday). Times are 24h "HH:MM" in timeZone.
-    // PLACEHOLDER: confirm with webs.
+    // Matches webs's Google appointment schedule ("Webs"), confirmed Dec 8 2026.
     workingHours: {
-      1: [['09:00', '16:00']],
-      2: [['09:00', '16:00']],
-      3: [['09:00', '16:00']],
-      4: [['09:00', '16:00']],
-      5: [['09:00', '14:00']],
+      0: [['07:00', '16:00']],
+      1: [['07:00', '18:00']],
+      2: [['07:00', '16:00']],
+      3: [['07:00', '16:00']],
+      4: [['07:00', '16:00']],
     },
     minNoticeHours: 24, // PLACEHOLDER: earliest a slot can be booked, from now
     daysAhead: 21, // how far ahead slots are offered
