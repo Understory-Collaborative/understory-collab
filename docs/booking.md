@@ -41,4 +41,8 @@ across every calendar they list. A booking goes on that member's booking calenda
 | `BOOKING_WEBS_VIDEO_URL` | `https://meet.google.com/...` | Optional video link in the invite |
 | `BOOKING_WEBS_GOOGLE_USER` | `webs@studiowlabs.com` | Optional. Act as this Workspace user (domain-wide delegation) instead of sharing calendars with the service account. |
 
+| `BOOKING_WEBS_ZOOM_ACCOUNT_ID` | from Zoom | Optional. With the two below, each booking gets its own Zoom meeting on the member's Zoom account (Server-to-Server OAuth app, scope `meeting:write:meeting`). Mark the secret as Sensitive. |
+| `BOOKING_WEBS_ZOOM_CLIENT_ID` | from Zoom | |
+| `BOOKING_WEBS_ZOOM_CLIENT_SECRET` | from Zoom | Secret |
+
 Calendar IDs are in each calendar's **Settings > Integrate calendar**.

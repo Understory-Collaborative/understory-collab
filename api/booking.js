@@ -81,6 +81,11 @@ function memberEnv(member) {
     from: get('FROM'),
     notifyTo: get('NOTIFY_TO'),
     videoUrl: get('VIDEO_URL'),
+    zoom: {
+      accountId: get('ZOOM_ACCOUNT_ID'),
+      clientId: get('ZOOM_CLIENT_ID'),
+      clientSecret: get('ZOOM_CLIENT_SECRET'),
+    },
   }
 }
 
@@ -239,6 +244,38 @@ async function openSlots(member, type, env) {
   return freeSlots(member, type, candidates, busy)
 }
 
+// ---------- Zoom (Server-to-Server OAuth app on the member's Zoom account) ----------
+
+async function createZoomMeeting(zoom, { topic, start, minutes, timeZone }) {
+  if (!zoom.accountId || !zoom.clientId || !zoom.clientSecret) return ''
+  try {
+    const basic = Buffer.from(`${zoom.clientId}:${zoom.clientSecret}`).toString('base64')
+    const tokenRes = await fetch(
+      `https://zoom.us/oauth/token?grant_type=account_credentials&account_id=${encodeURIComponent(zoom.accountId)}`,
+      { method: 'POST', headers: { Authorization: `Basic ${basic}` } },
+    )
+    if (!tokenRes.ok) throw new Error(`token ${tokenRes.status}`)
+    const { access_token: token } = await tokenRes.json()
+    const meetingRes = await fetch('https://api.zoom.us/v2/users/me/meetings', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        topic: topic.slice(0, 200),
+        type: 2, // scheduled
+        start_time: new Date(start).toISOString(),
+        duration: minutes,
+        timezone: timeZone,
+        settings: { waiting_room: true, join_before_host: false },
+      }),
+    })
+    if (!meetingRes.ok) throw new Error(`meeting ${meetingRes.status}`)
+    return (await meetingRes.json()).join_url || ''
+  } catch (error) {
+    console.error('Zoom meeting failed:', error.message)
+    return ''
+  }
+}
+
 // ---------- invite + email ----------
 
 const icsText = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
@@ -367,11 +404,20 @@ async function handlePost(req, res, member, type, env, body) {
   const end = start + type.minutes * 60_000
   const safeName = name.replace(/[\r\n]+/g, ' ')
   const summary = `${type.name}: ${safeName} + ${member.name}`
+  // A fresh Zoom meeting per booking, on the member's own Zoom account. If Zoom is down
+  // or not set up, fall back to the member's fixed link (if any) rather than fail.
+  const zoomUrl = await createZoomMeeting(env.zoom, {
+    topic: `${type.name}: ${safeName} + ${member.name}`,
+    start,
+    minutes: type.minutes,
+    timeZone: member.timeZone,
+  })
+  const videoUrl = zoomUrl || env.videoUrl
   const descriptionLines = [
     `${type.name} with ${member.name} (Understory Collaborative).`,
     `Guest: ${safeName} <${email}>`,
     note ? `Note: ${note}` : null,
-    env.videoUrl ? `Join: ${env.videoUrl}` : null,
+    videoUrl ? `Join: ${videoUrl}` : null,
   ].filter(Boolean)
 
   // Write to the member's booking calendar only.
@@ -384,7 +430,7 @@ async function handlePost(req, res, member, type, env, body) {
       body: JSON.stringify({
         summary,
         description: descriptionLines.join('\n'),
-        location: env.videoUrl || undefined,
+        location: videoUrl || undefined,
         start: { dateTime: new Date(start).toISOString(), timeZone: member.timeZone },
         end: { dateTime: new Date(end).toISOString(), timeZone: member.timeZone },
         reminders: { useDefault: true },
@@ -406,7 +452,7 @@ async function handlePost(req, res, member, type, env, body) {
     end,
     summary,
     description: descriptionLines.join('\n'),
-    location: env.videoUrl,
+    location: videoUrl,
     organizer,
     guestName: safeName,
     guestEmail: email,
@@ -430,7 +476,7 @@ async function handlePost(req, res, member, type, env, body) {
     '',
     `When: ${guestWhen}`,
     `Length: ${type.minutes} minutes`,
-    env.videoUrl ? `Join: ${env.videoUrl}` : null,
+    videoUrl ? `Join: ${videoUrl}` : null,
     '',
     'The calendar invite is attached. Need to change the time? Reply to this email.',
     '',
@@ -453,7 +499,7 @@ async function handlePost(req, res, member, type, env, body) {
       article,
       when: guestWhen,
       minutes: type.minutes,
-      videoUrl: env.videoUrl,
+      videoUrl: videoUrl,
     }),
     attachments: attachment,
   })
@@ -463,6 +509,7 @@ async function handlePost(req, res, member, type, env, body) {
       `${type.name} booked for ${memberWhen}.`,
       `Guest: ${safeName} <${email}>`,
       note ? `Note: ${note}` : null,
+      env.zoom.clientId && !zoomUrl ? 'WARNING: the Zoom meeting could not be created. Send the guest a link.' : null,
       emailed ? 'The guest was emailed the invite.' : 'WARNING: the guest email did not send. Reach out to them directly.',
     ]
       .filter(Boolean)
