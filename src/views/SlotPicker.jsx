@@ -23,68 +23,71 @@ function SlotPicker({ slots, slotStatus, timeZone, start, onSelect, disabled, me
   const pageCount = Math.max(1, Math.ceil(days.length / DAYS_PER_PAGE))
   const visibleDays = days.slice(page * DAYS_PER_PAGE, page * DAYS_PER_PAGE + DAYS_PER_PAGE)
 
-  return (
-    <>
-      <p className="booking-tz">Times are shown in your time zone: {timeZone.replace(/_/g, ' ')}</p>
+  const weekday = (iso) => new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short' }).format(new Date(iso))
+  const dayNum = (iso) => new Intl.DateTimeFormat('en-US', { timeZone, day: 'numeric' }).format(new Date(iso))
+  const month = (iso) => new Intl.DateTimeFormat('en-US', { timeZone, month: 'short' }).format(new Date(iso))
+  const mailto = <a href="mailto:contact@understorycollab.com">contact@understorycollab.com</a>
 
+  return (
+    <div className="booking-panel booking-picker">
       <div role="status" aria-live="polite" className="booking-live">
-        {slotStatus === 'loading' && <p>Checking {memberName}'s calendar…</p>}
+        {slotStatus === 'loading' && <p className="booking-muted">Checking {memberName}'s calendar…</p>}
         {notice && <p className="booking-alert">{notice}</p>}
       </div>
       {slotStatus === 'error' && (
         <p className="booking-alert" role="alert">
-          We couldn't load times right now. Please try again, or email{' '}
-          <a href="mailto:contact@understorycollab.com">contact@understorycollab.com</a>.
+          We couldn't load times right now. Please try again, or email {mailto}.
         </p>
       )}
       {slotStatus === 'unconfigured' && (
         <p className="booking-alert" role="alert">
-          Booking isn't open yet. Please email{' '}
-          <a href="mailto:contact@understorycollab.com">contact@understorycollab.com</a>.
+          Booking isn't open yet. Please email {mailto}.
         </p>
       )}
       {slotStatus === 'ready' && days.length === 0 && (
-        <p>
-          No open times in the next few weeks. Please email{' '}
-          <a href="mailto:contact@understorycollab.com">contact@understorycollab.com</a>.
-        </p>
+        <p>No open times in the next few weeks. Please email {mailto}.</p>
       )}
 
       {days.length > 0 && (
-        <div className="booking-week">
+        <>
           <div className="booking-week-nav">
-            <button
-              type="button"
-              className="btn btn-secondary booking-week-btn"
-              onClick={() => setPage((p) => p - 1)}
-              disabled={page === 0 || disabled}
-            >
-              ← Earlier
-            </button>
             <p className="booking-week-range" aria-live="polite">
-              {visibleDays[0].label} to {visibleDays[visibleDays.length - 1].label}
+              {month(visibleDays[0].slots[0])} {dayNum(visibleDays[0].slots[0])} to{' '}
+              {month(visibleDays.at(-1).slots[0])} {dayNum(visibleDays.at(-1).slots[0])}
             </p>
-            <button
-              type="button"
-              className="btn btn-secondary booking-week-btn"
-              onClick={() => setPage((p) => p + 1)}
-              disabled={page >= pageCount - 1 || disabled}
-            >
-              Later →
-            </button>
+            <div className="booking-week-btns">
+              <button
+                type="button"
+                className="booking-nav-btn"
+                onClick={() => setPage((p) => p - 1)}
+                disabled={page === 0 || disabled}
+              >
+                <span aria-hidden="true">‹</span> Earlier
+              </button>
+              <button
+                type="button"
+                className="booking-nav-btn"
+                onClick={() => setPage((p) => p + 1)}
+                disabled={page >= pageCount - 1 || disabled}
+              >
+                Later <span aria-hidden="true">›</span>
+              </button>
+            </div>
           </div>
+
           <div className="booking-columns">
             {visibleDays.map((d) => (
               <div key={d.key} className="booking-column">
-                <h3 className="booking-day" id={`booking-day-${d.key}`}>
-                  {d.label}
+                <h3 className="booking-day" id={`booking-day-${d.key}`} aria-label={d.label}>
+                  <span className="booking-day-name">{weekday(d.slots[0])}</span>
+                  <span className="booking-day-num">{dayNum(d.slots[0])}</span>
                 </h3>
                 <ul className="booking-times" aria-labelledby={`booking-day-${d.key}`}>
                   {d.slots.map((iso) => (
                     <li key={iso}>
                       <button
                         type="button"
-                        className="booking-chip"
+                        className="booking-time"
                         aria-pressed={iso === start}
                         aria-label={`${d.label}, ${timeLabel(iso, timeZone)}`}
                         onClick={() => onSelect(iso)}
@@ -98,9 +101,9 @@ function SlotPicker({ slots, slotStatus, timeZone, start, onSelect, disabled, me
               </div>
             ))}
           </div>
-        </div>
+        </>
       )}
-    </>
+    </div>
   )
 }
 

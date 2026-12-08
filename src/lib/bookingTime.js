@@ -24,3 +24,15 @@ export function visitorTimeZone() {
     return 'UTC'
   }
 }
+
+// "Pacific Time" rather than "America/Los_Angeles".
+export function timeZoneName(timeZone) {
+  try {
+    const part = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longGeneric' })
+      .formatToParts(new Date())
+      .find((p) => p.type === 'timeZoneName')
+    return part?.value || timeZone.replace(/_/g, ' ')
+  } catch {
+    return timeZone.replace(/_/g, ' ')
+  }
+}

@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import SlotPicker from './SlotPicker.jsx'
-import { fullLabel, visitorTimeZone } from '../lib/bookingTime.js'
+import { fullLabel, timeZoneName, visitorTimeZone } from '../lib/bookingTime.js'
 import './Booking.css'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MAX = { name: 200, email: 320, note: 2000 }
 
-function Booking({ member }) {
+function Booking({ member, host = {} }) {
   const [typeId, setTypeId] = useState('')
   const [slots, setSlots] = useState([])
   const [slotStatus, setSlotStatus] = useState('idle') // idle | loading | ready | error | unconfigured
@@ -105,200 +105,227 @@ function Booking({ member }) {
     }
   }
 
-  if (status === 'booked') {
-    return (
-      <div className="booking">
-        <section className="page-hero" aria-labelledby="booking-done">
-          <div className="page-hero-content">
-            <h1 id="booking-done" ref={doneHeading} tabIndex={-1}>
-              You're booked
-            </h1>
-            <p className="page-hero-description">
-              {type.name} with {member.name}, {fullLabel(start, timeZone)}. A calendar invite is on its
-              way to {values.email.trim()}.
-            </p>
-          </div>
-        </section>
-      </div>
-    )
-  }
-
   const sending = status === 'sending'
+  const booked = status === 'booked'
 
   return (
     <div className="booking">
-      <section className="page-hero" aria-labelledby="booking-heading">
-        <div className="page-hero-content">
-          <h1 id="booking-heading">Book time with {member.name}</h1>
-          <p className="page-hero-description">Pick what you'd like to talk about, then a time that works for you.</p>
-        </div>
-      </section>
-
-      <section className="booking-content">
-        <div className="section-container booking-steps">
-          {/* Step 1: meeting type */}
-          <fieldset className="booking-step">
-            <legend className="booking-step-title">
-              <span className="booking-step-num">Step 1</span> What's this about?
-            </legend>
-            <div className="booking-types">
-              {member.meetingTypes.map((t) => (
-                <label key={t.id} className={`booking-type${t.id === typeId ? ' is-selected' : ''}`}>
-                  <input
-                    type="radio"
-                    name="meeting-type"
-                    value={t.id}
-                    checked={t.id === typeId}
-                    onChange={() => chooseType(t.id)}
-                    disabled={sending}
-                  />
-                  <span className="booking-type-name">{t.name}</span>
-                  <span className="booking-type-length">{t.minutes} minutes</span>
-                  <span className="booking-type-desc">{t.description}</span>
-                </label>
-              ))}
+      <div className="section-container booking-layout">
+        {/* Who you're meeting and what you've picked so far, always in view. */}
+        <aside className="booking-host" aria-labelledby="booking-heading">
+          {host.photo && <img className="booking-host-photo" src={host.photo} alt={host.photoAlt || ''} width="96" height="96" />}
+          <p className="booking-eyebrow">Understory Collaborative</p>
+          <h1 id="booking-heading" className="booking-title">
+            Book time with {member.name}
+          </h1>
+          {host.role && <p className="booking-host-role">{host.role}</p>}
+          <dl className="booking-facts">
+            <div>
+              <dt>Meeting</dt>
+              <dd>{type ? type.name : 'Not picked yet'}</dd>
             </div>
-          </fieldset>
-
-          {/* Step 2: day and time */}
-          {type && (
-            <div className="booking-step">
-              <h2 className="booking-step-title">
-                <span className="booking-step-num">Step 2</span> Pick a time
-              </h2>
-              <SlotPicker
-                key={slots.join()}
-                slots={slots}
-                slotStatus={slotStatus}
-                timeZone={timeZone}
-                start={start}
-                onSelect={chooseTime}
-                disabled={sending}
-                memberName={member.name}
-                notice={status === 'taken' ? 'That time was just taken. Please pick another.' : ''}
-              />
+            <div>
+              <dt>Length</dt>
+              <dd>{type ? `${type.minutes} minutes` : '–'}</dd>
             </div>
-          )}
+            <div>
+              <dt>When</dt>
+              <dd>{start ? fullLabel(start, timeZone) : 'Not picked yet'}</dd>
+            </div>
+            <div>
+              <dt>Time zone</dt>
+              <dd>{timeZoneName(timeZone)}</dd>
+            </div>
+          </dl>
+        </aside>
 
-          {/* Step 3: details */}
-          {type && start && (
-            <form className="booking-step booking-form" onSubmit={handleSubmit} noValidate>
-              <h2 className="booking-step-title" ref={formHeading} tabIndex={-1}>
-                <span className="booking-step-num">Step 3</span> Your details
+        <div className="booking-main">
+          {booked ? (
+            <section className="booking-panel booking-done" aria-labelledby="booking-done">
+              <p className="booking-done-mark" aria-hidden="true">✓</p>
+              <h2 id="booking-done" ref={doneHeading} tabIndex={-1}>
+                You're booked
               </h2>
-              <p className="booking-summary">
-                <strong>{type.name}</strong>, {fullLabel(start, timeZone)} ({type.minutes} minutes)
+              <p>
+                {type.name} with {member.name}, {fullLabel(start, timeZone)}.
               </p>
+              <p>A calendar invite is on its way to {values.email.trim()}. It has links to reschedule or cancel.</p>
+            </section>
+          ) : (
+            <>
+              {/* Step 1: meeting type */}
+              <fieldset className="booking-step">
+                <legend className="booking-step-title">
+                  <span className="booking-step-num" aria-hidden="true">1</span>
+                  What would you like to talk about?
+                </legend>
+                <div className="booking-types">
+                  {member.meetingTypes.map((t) => (
+                    <label key={t.id} className="booking-type">
+                      <input
+                        className="sr-only"
+                        type="radio"
+                        name="meeting-type"
+                        value={t.id}
+                        checked={t.id === typeId}
+                        onChange={() => chooseType(t.id)}
+                        disabled={sending}
+                      />
+                      <span className="booking-type-top">
+                        <span className="booking-type-name">{t.name}</span>
+                        <span className="booking-type-length">{t.minutes} min</span>
+                      </span>
+                      <span className="booking-type-desc">{t.description}</span>
+                      <span className="booking-type-check">{t.id === typeId ? '✓ Selected' : 'Select'}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
 
-              {status === 'error' && (
-                <p className="booking-alert" role="alert">
-                  Something on our end kept this from booking. Please try again, or email{' '}
-                  <a href="mailto:contact@understorycollab.com">contact@understorycollab.com</a>.
-                </p>
+              {/* Step 2: day and time */}
+              {type && (
+                <section className="booking-step" aria-labelledby="booking-step-2">
+                  <h2 className="booking-step-title" id="booking-step-2">
+                    <span className="booking-step-num" aria-hidden="true">2</span>
+                    Pick a time
+                  </h2>
+                  <SlotPicker
+                    key={slots.join()}
+                    slots={slots}
+                    slotStatus={slotStatus}
+                    timeZone={timeZone}
+                    start={start}
+                    onSelect={chooseTime}
+                    disabled={sending}
+                    memberName={member.name}
+                    notice={status === 'taken' ? 'That time was just taken. Please pick another.' : ''}
+                  />
+                </section>
               )}
 
-              <div className="booking-field">
-                <label htmlFor="booking-name">
-                  Name <span className="booking-hint">(required)</span>
-                </label>
-                <input
-                  id="booking-name"
-                  name="name"
-                  type="text"
-                  ref={nameRef}
-                  value={values.name}
-                  onChange={handleChange}
-                  autoComplete="name"
-                  maxLength={MAX.name}
-                  required
-                  aria-required="true"
-                  aria-invalid={errors.name ? 'true' : undefined}
-                  aria-describedby={errors.name ? 'booking-name-error' : undefined}
-                  disabled={sending}
-                />
-                {errors.name && (
-                  <p className="booking-error" id="booking-name-error">
-                    {errors.name}
-                  </p>
-                )}
-              </div>
+              {/* Step 3: details */}
+              {type && start && (
+                <form className="booking-step" onSubmit={handleSubmit} noValidate aria-labelledby="booking-step-3">
+                  <h2 className="booking-step-title" id="booking-step-3" ref={formHeading} tabIndex={-1}>
+                    <span className="booking-step-num" aria-hidden="true">3</span>
+                    Your details
+                  </h2>
+                  <div className="booking-panel booking-form">
+                    {status === 'error' && (
+                      <p className="booking-alert" role="alert">
+                        Something on our end kept this from booking. Please try again, or email{' '}
+                        <a href="mailto:contact@understorycollab.com">contact@understorycollab.com</a>.
+                      </p>
+                    )}
 
-              <div className="booking-field">
-                <label htmlFor="booking-email">
-                  Email <span className="booking-hint">(required)</span>
-                </label>
-                <input
-                  id="booking-email"
-                  name="email"
-                  type="email"
-                  ref={emailRef}
-                  value={values.email}
-                  onChange={handleChange}
-                  autoComplete="email"
-                  maxLength={MAX.email}
-                  required
-                  aria-required="true"
-                  aria-invalid={errors.email ? 'true' : undefined}
-                  aria-describedby={errors.email ? 'booking-email-error' : undefined}
-                  disabled={sending}
-                />
-                {errors.email && (
-                  <p className="booking-error" id="booking-email-error">
-                    {errors.email}
-                  </p>
-                )}
-              </div>
+                    <div className="booking-field-row">
+                      <div className="booking-field">
+                        <label htmlFor="booking-name">
+                          Name <span className="booking-hint">(required)</span>
+                        </label>
+                        <input
+                          id="booking-name"
+                          name="name"
+                          type="text"
+                          ref={nameRef}
+                          value={values.name}
+                          onChange={handleChange}
+                          autoComplete="name"
+                          maxLength={MAX.name}
+                          required
+                          aria-required="true"
+                          aria-invalid={errors.name ? 'true' : undefined}
+                          aria-describedby={errors.name ? 'booking-name-error' : undefined}
+                          disabled={sending}
+                        />
+                        {errors.name && (
+                          <p className="booking-error" id="booking-name-error">
+                            {errors.name}
+                          </p>
+                        )}
+                      </div>
 
-              <div className="booking-field">
-                <label htmlFor="booking-note">
-                  Anything to share ahead of time? <span className="booking-hint">(optional)</span>
-                </label>
-                <textarea
-                  id="booking-note"
-                  name="note"
-                  rows={4}
-                  value={values.note}
-                  onChange={handleChange}
-                  maxLength={MAX.note}
-                  aria-invalid={errors.note ? 'true' : undefined}
-                  aria-describedby={errors.note ? 'booking-note-error' : undefined}
-                  disabled={sending}
-                />
-                {errors.note && (
-                  <p className="booking-error" id="booking-note-error">
-                    {errors.note}
-                  </p>
-                )}
-              </div>
+                      <div className="booking-field">
+                        <label htmlFor="booking-email">
+                          Email <span className="booking-hint">(required)</span>
+                        </label>
+                        <input
+                          id="booking-email"
+                          name="email"
+                          type="email"
+                          ref={emailRef}
+                          value={values.email}
+                          onChange={handleChange}
+                          autoComplete="email"
+                          maxLength={MAX.email}
+                          required
+                          aria-required="true"
+                          aria-invalid={errors.email ? 'true' : undefined}
+                          aria-describedby={errors.email ? 'booking-email-error' : undefined}
+                          disabled={sending}
+                        />
+                        {errors.email && (
+                          <p className="booking-error" id="booking-email-error">
+                            {errors.email}
+                          </p>
+                        )}
+                      </div>
+                    </div>
 
-              {/* Honeypot, as on the contact form. */}
-              <div className="sr-only" aria-hidden="true">
-                <label htmlFor="booking-hp">Leave this field empty</label>
-                <input
-                  id="booking-hp"
-                  name="hp_referral"
-                  type="text"
-                  value={values.hp_referral}
-                  onChange={handleChange}
-                  tabIndex={-1}
-                  autoComplete="off"
-                  data-1p-ignore="true"
-                  data-lpignore="true"
-                  data-form-type="other"
-                />
-              </div>
+                    <div className="booking-field">
+                      <label htmlFor="booking-note">
+                        Anything to share ahead of time? <span className="booking-hint">(optional)</span>
+                      </label>
+                      <textarea
+                        id="booking-note"
+                        name="note"
+                        rows={3}
+                        value={values.note}
+                        onChange={handleChange}
+                        maxLength={MAX.note}
+                        aria-invalid={errors.note ? 'true' : undefined}
+                        aria-describedby={errors.note ? 'booking-note-error' : undefined}
+                        disabled={sending}
+                      />
+                      {errors.note && (
+                        <p className="booking-error" id="booking-note-error">
+                          {errors.note}
+                        </p>
+                      )}
+                    </div>
 
-              <p className="booking-privacy">
-                We use your details only for this meeting. See our <a href="/privacy">Privacy Policy</a>.
-              </p>
+                    {/* Honeypot, as on the contact form. */}
+                    <div className="sr-only" aria-hidden="true">
+                      <label htmlFor="booking-hp">Leave this field empty</label>
+                      <input
+                        id="booking-hp"
+                        name="hp_referral"
+                        type="text"
+                        value={values.hp_referral}
+                        onChange={handleChange}
+                        tabIndex={-1}
+                        autoComplete="off"
+                        data-1p-ignore="true"
+                        data-lpignore="true"
+                        data-form-type="other"
+                      />
+                    </div>
 
-              <button type="submit" className="btn btn-primary" disabled={sending}>
-                {sending ? 'Booking…' : 'Book it'}
-              </button>
-            </form>
+                    <div className="booking-submit-row">
+                      <button type="submit" className="btn btn-primary" disabled={sending}>
+                        {sending ? 'Booking…' : 'Book it'}
+                      </button>
+                      <p className="booking-privacy">
+                        We use your details only for this meeting. See our <a href="/privacy">Privacy Policy</a>.
+                      </p>
+                    </div>
+                  </div>
+                </form>
+              )}
+            </>
           )}
         </div>
-      </section>
+      </div>
     </div>
   )
 }
