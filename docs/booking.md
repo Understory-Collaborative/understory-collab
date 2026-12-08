@@ -1,0 +1,44 @@
+# Member booking pages
+
+Each member gets a page at `/book/<slug>`. The page only offers times when the member is free
+across every calendar they list. A booking goes on that member's booking calendar only.
+
+## How it works
+
+| Piece | File | Public? |
+|---|---|---|
+| Meeting types, hours, time zone | `src/data/bookingData.js` | Yes, ships to the browser |
+| Which calendars to check and write to | Vercel env vars | No |
+| Free/busy check + booking | `api/booking.js` | Server only |
+| Page | `src/pages/book/[slug].astro`, `src/views/Booking.jsx` | Yes |
+
+- **Free/busy:** one Google query over all of the member's calendars. If any calendar can't be
+  read, no times are offered at all (fail closed), so a broken share never causes a double booking.
+- **Booking:** re-checked right before it's written, then added to the member's booking calendar.
+  Google sends no invite. The guest gets an email with a calendar invite from the member's
+  Understory address, through Resend.
+
+## One-time setup (shared)
+
+1. Create a Google Cloud service account with the Calendar API turned on. Make a JSON key.
+2. In Vercel, set `BOOKING_GOOGLE_SA_KEY` to the whole JSON key. Never commit it.
+
+## Adding a member
+
+1. Add an entry to `src/data/bookingData.js` with their meeting types and hours.
+2. In each of their Google calendars, open **Settings and sharing > Share with specific people** and
+   add the service account's email:
+   - Calendars to check: **See only free/busy**.
+   - The calendar bookings go on: **Make changes to events**.
+3. Set these in Vercel (`WEBS` is the slug in upper case):
+
+| Variable | Example | What it is |
+|---|---|---|
+| `BOOKING_WEBS_BUSY_CALENDARS` | `a@x.com,b@group.calendar.google.com` | Every calendar to check, comma-separated. Include the booking calendar. |
+| `BOOKING_WEBS_CALENDAR` | `b@group.calendar.google.com` | Where bookings go |
+| `BOOKING_WEBS_FROM` | `webs <webs@understorycollab.com>` | Sender of the guest's invite email |
+| `BOOKING_WEBS_NOTIFY_TO` | `webs@understorycollab.com` | Where "new booking" alerts go |
+| `BOOKING_WEBS_VIDEO_URL` | `https://meet.google.com/...` | Optional video link in the invite |
+| `BOOKING_WEBS_GOOGLE_USER` | `webs@studiowlabs.com` | Optional. Act as this Workspace user (domain-wide delegation) instead of sharing calendars with the service account. |
+
+Calendar IDs are in each calendar's **Settings > Integrate calendar**.

@@ -1,0 +1,255 @@
+.booking {
+  width: 100%;
+}
+
+.booking-content {
+  padding: var(--space-12) 0 var(--space-16);
+  background-color: var(--bg-primary);
+}
+
+.booking-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  max-width: 48rem;
+}
+
+.booking-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.booking-step-title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  padding: 0;
+  margin-bottom: var(--space-2);
+}
+
+.booking-step-title:focus-visible,
+.booking-sub:focus-visible,
+.booking h1:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Step label is text, so the order never depends on color. */
+.booking-step-num {
+  display: block;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Meeting types: radio cards */
+.booking-types {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-4);
+}
+
+.booking-type {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-10);
+  background-color: var(--surface-card);
+  border: 2px solid var(--border-default);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.booking-type input {
+  position: absolute;
+  top: var(--space-5);
+  left: var(--space-4);
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--action);
+}
+
+.booking-type.is-selected {
+  border-color: var(--border-accent);
+  background-color: var(--brand-tint);
+}
+
+.booking-type:has(input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--focus-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.booking-type-name {
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+}
+
+.booking-type-length {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--accent-color);
+}
+
+.booking-type-desc {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.booking-tz,
+.booking-privacy {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.booking-privacy a {
+  color: var(--accent-color);
+}
+
+.booking-sub {
+  font-size: var(--text-md);
+  color: var(--text-primary);
+  margin-top: var(--space-2);
+}
+
+/* Day and time chips */
+.booking-grid {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--space-2);
+}
+
+.booking-chip {
+  width: 100%;
+  min-height: var(--layout-touch-min);
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+  background-color: var(--surface-card);
+  border: 2px solid var(--border-default);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.booking-chip:hover {
+  background-color: var(--surface-hover);
+}
+
+.booking-chip:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Selected: fill plus a check mark, so it isn't shown by color alone. */
+.booking-chip[aria-pressed='true'] {
+  background-color: var(--action);
+  border-color: var(--action);
+  color: var(--action-text);
+}
+
+.booking-chip[aria-pressed='true']::before {
+  content: '✓ ';
+}
+
+.booking-chip:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.booking-live p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.booking-alert {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--error-text);
+  background-color: var(--error-bg);
+  border: 1px solid var(--error-border);
+  border-radius: var(--radius-control);
+}
+
+.booking-alert a {
+  color: var(--error-text);
+}
+
+.booking-summary {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* Form */
+.booking-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.booking-field label {
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.booking-hint {
+  font-weight: var(--weight-regular);
+  color: var(--text-muted);
+}
+
+.booking-field input,
+.booking-field textarea {
+  width: 100%;
+  min-height: var(--layout-touch-min);
+  padding: var(--space-3) var(--space-4);
+  font: inherit;
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  border: 2px solid var(--border-input);
+  border-radius: var(--radius-control);
+}
+
+.booking-field textarea {
+  resize: vertical;
+}
+
+.booking-field input:focus-visible,
+.booking-field textarea:focus-visible {
+  outline: none;
+  border-color: var(--focus-color);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.booking-field [aria-invalid='true'] {
+  border-color: var(--error-border);
+}
+
+.booking-error {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--error-text);
+}
+
+.booking-form .btn {
+  align-self: flex-start;
+  min-height: var(--layout-touch-min);
+}
+
+@media (max-width: 768px) {
+  .booking-form .btn {
+    align-self: stretch;
+    text-align: center;
+  }
+}
