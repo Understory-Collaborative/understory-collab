@@ -10,7 +10,7 @@
 .booking-steps {
   display: flex;
   flex-direction: column;
-  gap: var(--space-10);
+  gap: calc(var(--space-8) + var(--space-2));
   max-width: 48rem;
 }
 
@@ -61,7 +61,7 @@
   position: relative;
   display: grid;
   gap: var(--space-1);
-  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-10);
+  padding: var(--space-4) var(--space-4) var(--space-4) calc(var(--space-8) + var(--space-2));
   background-color: var(--surface-card);
   border: 2px solid var(--border-default);
   border-radius: var(--radius-control);
