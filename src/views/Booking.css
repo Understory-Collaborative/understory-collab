@@ -11,7 +11,7 @@
   display: flex;
   flex-direction: column;
   gap: calc(var(--space-8) + var(--space-2));
-  max-width: 48rem;
+  max-width: 64rem;
 }
 
 .booking-step {
@@ -252,4 +252,66 @@
     align-self: stretch;
     text-align: center;
   }
+}
+
+/* Week view: days as columns, times listed under each, like a calendar. */
+.booking-week {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.booking-week-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.booking-week-btn {
+  padding: var(--space-2) var(--space-4);
+  min-height: var(--layout-touch-min);
+}
+
+.booking-week-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.booking-week-range {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.booking-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.booking-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.booking-day {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  text-align: center;
+  padding-bottom: var(--space-2);
+  border-bottom: 2px solid var(--border-accent);
+}
+
+.booking-times {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }

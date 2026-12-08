@@ -34,14 +34,13 @@ function Booking({ member }) {
   const [typeId, setTypeId] = useState('')
   const [slots, setSlots] = useState([])
   const [slotStatus, setSlotStatus] = useState('idle') // idle | loading | ready | error | unconfigured
-  const [day, setDay] = useState('')
+  const [page, setPage] = useState(0)
   const [start, setStart] = useState('')
   const [values, setValues] = useState({ name: '', email: '', note: '', hp_referral: '' })
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('idle') // idle | sending | booked | taken | error
   const [timeZone, setTimeZone] = useState('UTC')
 
-  const timesHeading = useRef(null)
   const formHeading = useRef(null)
   const doneHeading = useRef(null)
   const nameRef = useRef(null)
@@ -55,7 +54,7 @@ function Booking({ member }) {
   async function loadSlots(id) {
     setSlotStatus('loading')
     setSlots([])
-    setDay('')
+    setPage(0)
     setStart('')
     try {
       const res = await fetch(`/api/booking?member=${encodeURIComponent(member.slug)}&type=${encodeURIComponent(id)}`)
@@ -85,13 +84,10 @@ function Booking({ member }) {
     return [...map.values()]
   }, [slots, timeZone])
 
-  const selectedDay = days.find((d) => d.key === day)
-
-  function chooseDay(key) {
-    setDay(key)
-    setStart('')
-    requestAnimationFrame(() => timesHeading.current?.focus())
-  }
+  // Show a few days at a time as columns, like a week view.
+  const DAYS_PER_PAGE = 5
+  const pageCount = Math.max(1, Math.ceil(days.length / DAYS_PER_PAGE))
+  const visibleDays = days.slice(page * DAYS_PER_PAGE, page * DAYS_PER_PAGE + DAYS_PER_PAGE)
 
   function chooseTime(iso) {
     setStart(iso)
@@ -237,49 +233,54 @@ function Booking({ member }) {
               )}
 
               {days.length > 0 && (
-                <>
-                  <h3 className="booking-sub" id="booking-days-label">
-                    Day
-                  </h3>
-                  <ul className="booking-grid" aria-labelledby="booking-days-label">
-                    {days.map((d) => (
-                      <li key={d.key}>
-                        <button
-                          type="button"
-                          className="booking-chip"
-                          aria-pressed={d.key === day}
-                          onClick={() => chooseDay(d.key)}
-                          disabled={sending}
-                        >
+                <div className="booking-week">
+                  <div className="booking-week-nav">
+                    <button
+                      type="button"
+                      className="btn btn-secondary booking-week-btn"
+                      onClick={() => setPage((p) => p - 1)}
+                      disabled={page === 0 || sending}
+                    >
+                      ← Earlier
+                    </button>
+                    <p className="booking-week-range" aria-live="polite">
+                      {visibleDays[0].label} to {visibleDays[visibleDays.length - 1].label}
+                    </p>
+                    <button
+                      type="button"
+                      className="btn btn-secondary booking-week-btn"
+                      onClick={() => setPage((p) => p + 1)}
+                      disabled={page >= pageCount - 1 || sending}
+                    >
+                      Later →
+                    </button>
+                  </div>
+                  <div className="booking-columns">
+                    {visibleDays.map((d) => (
+                      <div key={d.key} className="booking-column">
+                        <h3 className="booking-day" id={`booking-day-${d.key}`}>
                           {d.label}
-                        </button>
-                      </li>
+                        </h3>
+                        <ul className="booking-times" aria-labelledby={`booking-day-${d.key}`}>
+                          {d.slots.map((iso) => (
+                            <li key={iso}>
+                              <button
+                                type="button"
+                                className="booking-chip"
+                                aria-pressed={iso === start}
+                                aria-label={`${d.label}, ${timeLabel(iso, timeZone)}`}
+                                onClick={() => chooseTime(iso)}
+                                disabled={sending}
+                              >
+                                {timeLabel(iso, timeZone)}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     ))}
-                  </ul>
-                </>
-              )}
-
-              {selectedDay && (
-                <>
-                  <h3 className="booking-sub" id="booking-times-label" ref={timesHeading} tabIndex={-1}>
-                    Time on {selectedDay.label}
-                  </h3>
-                  <ul className="booking-grid" aria-labelledby="booking-times-label">
-                    {selectedDay.slots.map((iso) => (
-                      <li key={iso}>
-                        <button
-                          type="button"
-                          className="booking-chip"
-                          aria-pressed={iso === start}
-                          onClick={() => chooseTime(iso)}
-                          disabled={sending}
-                        >
-                          {timeLabel(iso, timeZone)}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </>
+                  </div>
+                </div>
               )}
             </div>
           )}
