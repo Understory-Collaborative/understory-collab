@@ -302,6 +302,38 @@ function formatWhen(ms, timeZone) {
   }).format(new Date(ms))
 }
 
+// Guest confirmation email. Inline styles and tables, since email clients ignore most CSS.
+// Light palette from the site; every detail has a text label, never color alone.
+function guestEmailHtml({ guestName, memberName, typeName, article, when, minutes, videoUrl }) {
+  const ink = '#14200a'
+  const muted = '#4d5a3a'
+  const olive = '#47601e'
+  const row = (label, value) =>
+    `<tr><td style="padding:8px 16px 8px 0;color:${muted};font-size:14px;vertical-align:top;white-space:nowrap">${label}</td>` +
+    `<td style="padding:8px 0;color:${ink};font-size:16px;font-weight:600">${value}</td></tr>`
+  const join = videoUrl
+    ? `<p style="margin:24px 0 0"><a href="${escapeHtml(videoUrl)}" style="display:inline-block;background:#8ed14f;color:#12300a;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:8px">Join the call</a></p>`
+    : ''
+  return `<!doctype html><html><body style="margin:0;padding:0;background:#f3f1e4">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f1e4"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fbfaf3;border:1px solid #d9dcc8;border-radius:12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<tr><td style="padding:20px 28px;background:${ink};border-radius:12px 12px 0 0;color:#eeeee1;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase">Understory Collaborative</td></tr>
+<tr><td style="padding:28px">
+<h1 style="margin:0 0 8px;font-size:24px;line-height:1.25;color:${ink}">You're booked</h1>
+<p style="margin:0 0 20px;font-size:16px;line-height:1.5;color:${muted}">Hi ${escapeHtml(guestName)}, here are the details for your ${escapeHtml(typeName.toLowerCase())} with ${escapeHtml(memberName)}.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="border-top:2px solid ${olive};border-bottom:1px solid #d9dcc8;width:100%">
+${row('What', `${escapeHtml(article === 'an' ? 'An' : 'A')} ${escapeHtml(typeName.toLowerCase())} with ${escapeHtml(memberName)}`)}
+${row('When', escapeHtml(when))}
+${row('Length', `${minutes} minutes`)}
+${videoUrl ? row('Where', `<a href="${escapeHtml(videoUrl)}" style="color:${olive}">Video call link</a>`) : ''}
+</table>
+${join}
+<p style="margin:24px 0 0;font-size:15px;line-height:1.5;color:${muted}">The calendar invite is attached. Need to change the time? Reply to this email.</p>
+<p style="margin:24px 0 0;font-size:15px;line-height:1.5;color:${ink}">${escapeHtml(memberName)}<br><span style="color:${muted}">Understory Collaborative</span></p>
+</td></tr></table>
+</td></tr></table></body></html>`
+}
+
 // ---------- handlers ----------
 
 async function handleGet(req, res, member, type, env) {
@@ -367,7 +399,9 @@ async function handlePost(req, res, member, type, env, body) {
 
   const organizer = { name: `${member.name} (Understory Collaborative)`, email: emailAddress(env.from) }
   const ics = buildIcs({
-    uid: event.iCalUID || `${event.id}@understorycollab.com`,
+    // Our own UID, not Google's iCalUID: reusing Google's makes Gmail match the invite to
+    // the event on the member's Google calendar and show that account as the host.
+    uid: `booking-${event.id}@understorycollab.com`,
     start,
     end,
     summary,
@@ -380,15 +414,25 @@ async function handlePost(req, res, member, type, env, body) {
 
   const guestWhen = formatWhen(start, guestTimeZone || member.timeZone)
   const memberWhen = formatWhen(start, member.timeZone)
-  const attachment = [{ filename: 'invite.ics', content: Buffer.from(ics).toString('base64') }]
+  const attachment = [
+    {
+      filename: 'invite.ics',
+      content: Buffer.from(ics).toString('base64'),
+      content_type: 'text/calendar; charset=utf-8; method=REQUEST',
+    },
+  ]
 
+  const article = /^[aeiou]/i.test(type.name) ? 'an' : 'a'
   const guestText = [
     `Hi ${safeName},`,
     '',
-    `You're booked for a ${type.name.toLowerCase()} with ${member.name} on ${guestWhen} (${type.minutes} minutes).`,
-    env.videoUrl ? `Join here: ${env.videoUrl}` : null,
+    `You're booked for ${article} ${type.name.toLowerCase()} with ${member.name}.`,
     '',
-    'The calendar invite is attached. Need to change it? Just reply to this email.',
+    `When: ${guestWhen}`,
+    `Length: ${type.minutes} minutes`,
+    env.videoUrl ? `Join: ${env.videoUrl}` : null,
+    '',
+    'The calendar invite is attached. Need to change the time? Reply to this email.',
     '',
     `${member.name}`,
     'Understory Collaborative',
@@ -402,7 +446,15 @@ async function handlePost(req, res, member, type, env, body) {
     reply_to: organizer.email,
     subject: `Booked: ${type.name} with ${member.name}, ${guestWhen}`,
     text: guestText,
-    html: `<p style="white-space:pre-wrap">${escapeHtml(guestText)}</p>`,
+    html: guestEmailHtml({
+      guestName: safeName,
+      memberName: member.name,
+      typeName: type.name,
+      article,
+      when: guestWhen,
+      minutes: type.minutes,
+      videoUrl: env.videoUrl,
+    }),
     attachments: attachment,
   })
 
