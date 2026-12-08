@@ -311,6 +311,12 @@ function Booking({ member, host = {} }) {
                       />
                     </div>
 
+                    {/* Repeat what they're booking right by the button, so nobody has to scroll
+                        back up to check (COGA: keep context next to the action). */}
+                    <p className="booking-confirm-line">
+                      <strong>{type.name}</strong>, {fullLabel(start, timeZone)} ({type.minutes} minutes)
+                    </p>
+
                     <div className="booking-submit-row">
                       <button type="submit" className="btn btn-primary" disabled={sending}>
                         {sending ? 'Booking…' : 'Book it'}
