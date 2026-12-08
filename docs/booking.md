@@ -18,6 +18,13 @@ across every calendar they list. A booking goes on that member's booking calenda
   Google sends no invite. The guest gets an email with a calendar invite from the member's
   Understory address, through Resend.
 
+- **Cancel and reschedule:** every email (guest's and member's) has Reschedule and Cancel buttons.
+  They open `/book/manage`, which acts only on the booking named by its signed link. The link holds
+  no names or emails; details are read back from the Google event's private properties. Moving or
+  cancelling updates the Google event and the Zoom meeting, and emails the guest an updated or
+  cancelled invite.
+- **Zoom (optional):** with a member's Zoom app set, each booking gets its own Zoom meeting.
+
 ## One-time setup (shared)
 
 1. Create a Google Cloud service account with the Calendar API turned on. Make a JSON key.

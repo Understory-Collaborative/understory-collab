@@ -1,40 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import SlotPicker from './SlotPicker.jsx'
+import { fullLabel, visitorTimeZone } from '../lib/bookingTime.js'
 import './Booking.css'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MAX = { name: 200, email: 320, note: 2000 }
 
-// The visitor's own time zone. Times are listed in it so nobody has to convert.
-function visitorTimeZone() {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-  } catch {
-    return 'UTC'
-  }
-}
-
-const dayKey = (iso, timeZone) =>
-  new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso))
-const dayLabel = (iso, timeZone) =>
-  new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(iso))
-const timeLabel = (iso, timeZone) =>
-  new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit' }).format(new Date(iso))
-const fullLabel = (iso, timeZone) =>
-  new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZoneName: 'short',
-  }).format(new Date(iso))
-
 function Booking({ member }) {
   const [typeId, setTypeId] = useState('')
   const [slots, setSlots] = useState([])
   const [slotStatus, setSlotStatus] = useState('idle') // idle | loading | ready | error | unconfigured
-  const [page, setPage] = useState(0)
   const [start, setStart] = useState('')
   const [values, setValues] = useState({ name: '', email: '', note: '', hp_referral: '' })
   const [errors, setErrors] = useState({})
@@ -54,7 +29,6 @@ function Booking({ member }) {
   async function loadSlots(id) {
     setSlotStatus('loading')
     setSlots([])
-    setPage(0)
     setStart('')
     try {
       const res = await fetch(`/api/booking?member=${encodeURIComponent(member.slug)}&type=${encodeURIComponent(id)}`)
@@ -73,21 +47,6 @@ function Booking({ member }) {
     setStatus('idle')
     loadSlots(id)
   }
-
-  const days = useMemo(() => {
-    const map = new Map()
-    for (const iso of slots) {
-      const key = dayKey(iso, timeZone)
-      if (!map.has(key)) map.set(key, { key, label: dayLabel(iso, timeZone), slots: [] })
-      map.get(key).slots.push(iso)
-    }
-    return [...map.values()]
-  }, [slots, timeZone])
-
-  // Show a few days at a time as columns, like a week view.
-  const DAYS_PER_PAGE = 5
-  const pageCount = Math.max(1, Math.ceil(days.length / DAYS_PER_PAGE))
-  const visibleDays = days.slice(page * DAYS_PER_PAGE, page * DAYS_PER_PAGE + DAYS_PER_PAGE)
 
   function chooseTime(iso) {
     setStart(iso)
@@ -207,81 +166,17 @@ function Booking({ member }) {
               <h2 className="booking-step-title">
                 <span className="booking-step-num">Step 2</span> Pick a time
               </h2>
-              <p className="booking-tz">Times are shown in your time zone: {timeZone.replace(/_/g, ' ')}</p>
-
-              <div role="status" aria-live="polite" className="booking-live">
-                {slotStatus === 'loading' && <p>Checking {member.name}'s calendar…</p>}
-                {status === 'taken' && <p className="booking-alert">That time was just taken. Please pick another.</p>}
-              </div>
-              {slotStatus === 'error' && (
-                <p className="booking-alert" role="alert">
-                  We couldn't load times right now. Please try again, or email{' '}
-                  <a href="mailto:contact@understorycollab.com">contact@understorycollab.com</a>.
-                </p>
-              )}
-              {slotStatus === 'unconfigured' && (
-                <p className="booking-alert" role="alert">
-                  Booking isn't open yet. Please email{' '}
-                  <a href="mailto:contact@understorycollab.com">contact@understorycollab.com</a>.
-                </p>
-              )}
-              {slotStatus === 'ready' && days.length === 0 && (
-                <p>
-                  No open times in the next few weeks. Please email{' '}
-                  <a href="mailto:contact@understorycollab.com">contact@understorycollab.com</a>.
-                </p>
-              )}
-
-              {days.length > 0 && (
-                <div className="booking-week">
-                  <div className="booking-week-nav">
-                    <button
-                      type="button"
-                      className="btn btn-secondary booking-week-btn"
-                      onClick={() => setPage((p) => p - 1)}
-                      disabled={page === 0 || sending}
-                    >
-                      ← Earlier
-                    </button>
-                    <p className="booking-week-range" aria-live="polite">
-                      {visibleDays[0].label} to {visibleDays[visibleDays.length - 1].label}
-                    </p>
-                    <button
-                      type="button"
-                      className="btn btn-secondary booking-week-btn"
-                      onClick={() => setPage((p) => p + 1)}
-                      disabled={page >= pageCount - 1 || sending}
-                    >
-                      Later →
-                    </button>
-                  </div>
-                  <div className="booking-columns">
-                    {visibleDays.map((d) => (
-                      <div key={d.key} className="booking-column">
-                        <h3 className="booking-day" id={`booking-day-${d.key}`}>
-                          {d.label}
-                        </h3>
-                        <ul className="booking-times" aria-labelledby={`booking-day-${d.key}`}>
-                          {d.slots.map((iso) => (
-                            <li key={iso}>
-                              <button
-                                type="button"
-                                className="booking-chip"
-                                aria-pressed={iso === start}
-                                aria-label={`${d.label}, ${timeLabel(iso, timeZone)}`}
-                                onClick={() => chooseTime(iso)}
-                                disabled={sending}
-                              >
-                                {timeLabel(iso, timeZone)}
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <SlotPicker
+                key={slots.join()}
+                slots={slots}
+                slotStatus={slotStatus}
+                timeZone={timeZone}
+                start={start}
+                onSelect={chooseTime}
+                disabled={sending}
+                memberName={member.name}
+                notice={status === 'taken' ? 'That time was just taken. Please pick another.' : ''}
+              />
             </div>
           )}
 
