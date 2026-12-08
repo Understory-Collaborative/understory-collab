@@ -152,7 +152,10 @@ async function getAccessToken(subject) {
       assertion: `${unsigned}.${signature}`,
     }),
   })
-  if (!res.ok) throw new Error(`Google token request failed: ${res.status}`)
+  if (!res.ok) {
+    const detail = await res.json().catch(() => ({}))
+    throw new Error(`Google token request failed: ${res.status} ${detail.error || ''}`.trim())
+  }
   const data = await res.json()
   cachedToken = { key: cacheKey, token: data.access_token, expires: Date.now() + data.expires_in * 1000 }
   return data.access_token
@@ -169,7 +172,10 @@ async function getBusy(token, calendarIds, timeMin, timeMax) {
       items: calendarIds.map((id) => ({ id })),
     }),
   })
-  if (!res.ok) throw new Error(`Free/busy request failed: ${res.status}`)
+  if (!res.ok) {
+    const detail = await res.json().catch(() => ({}))
+    throw new Error(`Free/busy request failed: ${res.status} ${detail.error?.status || ''}`.trim())
+  }
   const data = await res.json()
   const busy = []
   calendarIds.forEach((id, index) => {
@@ -451,6 +457,8 @@ export default async function handler(req, res) {
       : await handlePost(req, res, member, type, env, body)
   } catch (error) {
     console.error('Booking error:', error.message)
-    return res.status(502).json({ ok: false, error: 'Calendar is unavailable right now.' })
+    // The reason names no calendar or person (calendars are counted by position), so it
+    // is safe to return and lets setup problems be seen without log access.
+    return res.status(502).json({ ok: false, error: 'Calendar is unavailable right now.', reason: error.message })
   }
 }
