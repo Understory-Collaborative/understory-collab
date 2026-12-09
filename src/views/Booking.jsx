@@ -13,16 +13,42 @@ function Booking({ member, host = {} }) {
   const [start, setStart] = useState('')
   const [values, setValues] = useState({ name: '', email: '', note: '', hp_referral: '' })
   const [errors, setErrors] = useState({})
-  const [status, setStatus] = useState('idle') // idle | sending | booked | taken | error
+  // idle | sending | paying (off to Stripe) | confirming (back from Stripe) | booked |
+  // refunded (paid, but the time was taken) | taken | error | payError
+  const [status, setStatus] = useState('idle')
   const [timeZone, setTimeZone] = useState('UTC')
 
   const formHeading = useRef(null)
   const doneHeading = useRef(null)
   const nameRef = useRef(null)
   const emailRef = useRef(null)
+  const noteRef = useRef(null)
 
   // Read after mount: the page also renders on the server, which has no visitor zone.
   useEffect(() => setTimeZone(visitorTimeZone()), [])
+
+  // Back from Stripe Checkout with ?paid=<session id>: confirm the payment and booking.
+  useEffect(() => {
+    const session = new URLSearchParams(window.location.search).get('paid')
+    if (!session) return
+    window.history.replaceState(null, '', window.location.pathname)
+    setStatus('confirming')
+    fetch('/api/booking', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'confirmPaid', session }),
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(String(res.status))
+        const data = await res.json()
+        if (data.status !== 'booked' && data.status !== 'refunded') throw new Error(data.status)
+        setTypeId(data.type)
+        setStart(data.start)
+        setStatus(data.status)
+      })
+      .catch(() => setStatus('payError'))
+      .finally(() => requestAnimationFrame(() => doneHeading.current?.focus()))
+  }, [])
 
   const type = member.meetingTypes.find((t) => t.id === typeId)
 
@@ -70,11 +96,12 @@ function Booking({ member, host = {} }) {
     if (!email) next.email = 'Please enter your email address.'
     else if (email.length > MAX.email || !EMAIL_RE.test(email))
       next.email = 'Please enter a valid email address, like name@example.com.'
-    if (values.note.trim().length > MAX.note) next.note = `Please keep your note under ${MAX.note} characters.`
+    if (type.noteRequired && !values.note.trim()) next.note = 'Please share a little about what you want to work on.'
+    else if (values.note.trim().length > MAX.note) next.note = `Please keep your note under ${MAX.note} characters.`
     setErrors(next)
     if (next.name) return nameRef.current?.focus()
     if (next.email) return emailRef.current?.focus()
-    if (next.note) return
+    if (next.note) return noteRef.current?.focus()
 
     setStatus('sending')
     try {
@@ -98,6 +125,12 @@ function Booking({ member, host = {} }) {
         return
       }
       if (!res.ok) throw new Error(String(res.status))
+      const data = await res.json()
+      if (data.checkoutUrl) {
+        setStatus('paying')
+        window.location.assign(data.checkoutUrl)
+        return
+      }
       setStatus('booked')
       requestAnimationFrame(() => doneHeading.current?.focus())
     } catch {
@@ -105,8 +138,9 @@ function Booking({ member, host = {} }) {
     }
   }
 
-  const sending = status === 'sending'
+  const sending = status === 'sending' || status === 'paying'
   const booked = status === 'booked'
+  const finished = ['booked', 'refunded', 'confirming', 'payError'].includes(status)
 
   return (
     <div className="booking">
@@ -132,6 +166,12 @@ function Booking({ member, host = {} }) {
               <dt>When</dt>
               <dd>{start ? fullLabel(start, timeZone) : 'Not picked yet'}</dd>
             </div>
+            {type?.price && (
+              <div>
+                <dt>Price</dt>
+                <dd>{type.price.label}, paid when you book</dd>
+              </div>
+            )}
             <div>
               <dt>Time zone</dt>
               <dd>{timeZoneName(timeZone)}</dd>
@@ -140,16 +180,56 @@ function Booking({ member, host = {} }) {
         </aside>
 
         <div className="booking-main">
-          {booked ? (
-            <section className="booking-panel booking-done" aria-labelledby="booking-done">
-              <p className="booking-done-mark" aria-hidden="true">✓</p>
-              <h2 id="booking-done" ref={doneHeading} tabIndex={-1}>
-                You're booked
-              </h2>
-              <p>
-                {type.name} with {member.name}, {fullLabel(start, timeZone)}.
-              </p>
-              <p>A calendar invite is on its way to {values.email.trim()}. It has links to reschedule or cancel.</p>
+          {finished ? (
+            <section className="booking-panel booking-done" aria-labelledby="booking-done" aria-busy={status === 'confirming'}>
+              {status === 'confirming' && (
+                <h2 id="booking-done" ref={doneHeading} tabIndex={-1}>
+                  Confirming your payment…
+                </h2>
+              )}
+              {booked && (
+                <>
+                  <p className="booking-done-mark" aria-hidden="true">✓</p>
+                  <h2 id="booking-done" ref={doneHeading} tabIndex={-1}>
+                    You're booked
+                  </h2>
+                  <p>
+                    {type?.name} with {member.name}, {fullLabel(start, timeZone)}.
+                  </p>
+                  {type?.price && <p>Payment received: {type.price.label}. Stripe emails your receipt.</p>}
+                  <p>
+                    A calendar invite is on its way to {values.email.trim() || 'your email'}. It has links to reschedule or
+                    cancel.
+                  </p>
+                </>
+              )}
+              {status === 'refunded' && (
+                <>
+                  <h2 id="booking-done" ref={doneHeading} tabIndex={-1}>
+                    That time was just taken
+                  </h2>
+                  <p>
+                    Someone else booked {fullLabel(start, timeZone)} while you were paying. We refunded your{' '}
+                    {type?.price?.label} in full. It usually reaches your card in 5 to 10 business days.
+                  </p>
+                  <p>
+                    <a className="btn btn-primary" href={`/book/${member.slug}`}>
+                      Pick another time
+                    </a>
+                  </p>
+                </>
+              )}
+              {status === 'payError' && (
+                <>
+                  <h2 id="booking-done" ref={doneHeading} tabIndex={-1}>
+                    We couldn't confirm your booking
+                  </h2>
+                  <p>
+                    If you paid, you're not charged twice: check your email for a confirmation in the next few minutes. If
+                    nothing arrives, write to <a href="mailto:contact@understorycollab.com">contact@understorycollab.com</a>.
+                  </p>
+                </>
+              )}
             </section>
           ) : (
             <>
@@ -175,7 +255,9 @@ function Booking({ member, host = {} }) {
                         {/* Radio-style mark: an empty ring says "choose one", a filled check says chosen. */}
                         <span className="booking-type-mark" aria-hidden="true" />
                         <span className="booking-type-name">{t.name}</span>
-                        <span className="booking-type-length">{t.minutes} min</span>
+                        <span className="booking-type-length">
+                          {t.minutes} min{t.price ? `, ${t.price.label}` : ''}
+                        </span>
                       </span>
                       <span className="booking-type-desc">{t.description}</span>
                     </label>
@@ -275,15 +357,19 @@ function Booking({ member, host = {} }) {
 
                     <div className="booking-field">
                       <label htmlFor="booking-note">
-                        Anything to share ahead of time? <span className="booking-hint">(optional)</span>
+                        {type.noteLabel || 'Anything to share ahead of time?'}{' '}
+                        <span className="booking-hint">{type.noteRequired ? '(required)' : '(optional)'}</span>
                       </label>
                       <textarea
                         id="booking-note"
                         name="note"
-                        rows={3}
+                        rows={type.noteRequired ? 5 : 3}
+                        ref={noteRef}
                         value={values.note}
                         onChange={handleChange}
                         maxLength={MAX.note}
+                        required={type.noteRequired || undefined}
+                        aria-required={type.noteRequired ? 'true' : undefined}
                         aria-invalid={errors.note ? 'true' : undefined}
                         aria-describedby={errors.note ? 'booking-note-error' : undefined}
                         disabled={sending}
@@ -316,11 +402,24 @@ function Booking({ member, host = {} }) {
                         back up to check (COGA: keep context next to the action). */}
                     <p className="booking-confirm-line">
                       <strong>{type.name}</strong>, {fullLabel(start, timeZone)} ({type.minutes} minutes)
+                      {type.price && <>, {type.price.label}</>}
                     </p>
+                    {type.price && (
+                      <p className="booking-pay-note">
+                        Next, you pay {type.price.label} securely with Stripe. Cancel at least {type.refundHoursBefore}{' '}
+                        hours before for a full refund. Later cancellations aren't refunded.
+                      </p>
+                    )}
 
                     <div className="booking-submit-row">
                       <button type="submit" className="btn btn-primary" disabled={sending}>
-                        {sending ? 'Booking…' : 'Book it'}
+                        {sending
+                          ? type.price
+                            ? 'Opening payment…'
+                            : 'Booking…'
+                          : type.price
+                            ? `Continue to payment, ${type.price.label}`
+                            : 'Book it'}
                       </button>
                       <p className="booking-privacy">
                         We use your details only for this meeting. See our <a href="/privacy">Privacy Policy</a>.

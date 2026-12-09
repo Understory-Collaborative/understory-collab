@@ -635,3 +635,10 @@
   border-left: 3px solid var(--border-accent);
   border-radius: var(--radius-control);
 }
+
+/* Paid meeting types: what happens next and the refund rule, right above the button. */
+.booking-pay-note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}

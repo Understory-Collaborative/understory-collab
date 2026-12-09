@@ -38,6 +38,7 @@ function ManageBooking() {
   const [slotStatus, setSlotStatus] = useState('idle')
   const [start, setStart] = useState('')
   const [action, setAction] = useState('idle') // idle | sending | moved | cancelled | taken | error
+  const [refunded, setRefunded] = useState(null) // paid bookings: true | false after cancelling
   const resultHeading = useRef(null)
   const confirmRef = useRef(null)
 
@@ -100,6 +101,8 @@ function ManageBooking() {
         return
       }
       if (!res.ok) throw new Error(String(res.status))
+      const data = await res.json()
+      if (kind === 'cancel') setRefunded(data.refunded ?? null)
       setAction(kind === 'cancel' ? 'cancelled' : 'moved')
       requestAnimationFrame(() => resultHeading.current?.focus())
     } catch {
@@ -140,6 +143,10 @@ function ManageBooking() {
         <Hero headingRef={resultHeading} title="This meeting is cancelled">
           {action === 'cancelled' ? 'Done. We emailed you a cancellation for your calendar.' : 'There is nothing left to change.'}
         </Hero>
+        {action === 'cancelled' && refunded === true && (
+          <p>Your {booking.paid?.label} refund is on its way. It usually reaches your card in 5 to 10 business days.</p>
+        )}
+        {action === 'cancelled' && refunded === false && <p>This cancellation wasn't refunded.</p>}
         <p>
           <a className="btn btn-primary" href={bookAgain}>
             Book a new time
@@ -202,6 +209,17 @@ function ManageBooking() {
       {mode === 'cancel' && (
         <div className="booking-panel booking-form">
           <p>We'll take this off the calendar and email you a cancellation.</p>
+          {booking.paid &&
+            (booking.paid.refundable ? (
+              <p>
+                <strong>Refund:</strong> you get your {booking.paid.label} back in full.
+              </p>
+            ) : (
+              <p>
+                <strong>No refund:</strong> it's less than {booking.paid.refundHoursBefore} hours before the meeting. You
+                can still pick a new time instead.
+              </p>
+            ))}
           <div className="booking-actions">
             <button type="button" className="btn btn-primary" onClick={() => act('cancel')} disabled={sending}>
               {sending ? 'Cancelling…' : 'Yes, cancel it'}

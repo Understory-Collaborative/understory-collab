@@ -52,3 +52,24 @@ across every calendar they list. A booking goes on that member's booking calenda
 | `BOOKING_WEBS_ZOOM_CLIENT_SECRET` | from Zoom | Secret |
 
 Calendar IDs are in each calendar's **Settings > Integrate calendar**.
+
+## Paid meeting types (Stripe)
+
+A meeting type with a `price` in `src/data/bookingData.js` is paid up front. Payments go to Understory Collaborative's Stripe account.
+
+| Step | What happens |
+|---|---|
+| Guest clicks **Continue to payment** | The slot is re-checked, then the guest goes to Stripe Checkout. Nothing is booked yet. |
+| Guest pays | Stripe sends them back to `/book/<slug>?paid=<session>`. The page asks the API to confirm; the API reads the session from Stripe, then books, creates the Zoom meeting, and emails. |
+| Time was taken while they paid | Full refund, and the guest and member are emailed. |
+| Guest cancels `refundHoursBefore` or more ahead | Full refund |
+| Guest cancels later | No refund. Rescheduling is still open. |
+| Member cancels (from their own email's link) | Always a full refund |
+
+Setup:
+
+| Variable | Where | Notes |
+|---|---|---|
+| `BOOKING_STRIPE_SECRET_KEY` | Vercel | UC's Stripe key: a restricted key (`rk_live_…`) on Production, a test key (`sk_test_…` or `rk_test_…`) on Preview. Mark Sensitive. Permissions: Checkout Sessions, Payment Intents, and Refunds write; Charges read. |
+
+Optional backup: in Stripe, add a webhook to `https://understorycollab.com/api/booking` for `checkout.session.completed`. It books the meeting even if the guest closes the tab before returning. No signing secret is needed: the API re-reads every session from Stripe with the secret key, so a forged event can't book or refund anything.
