@@ -41,7 +41,7 @@ export const BOOKING_MEMBERS = [
       },
       {
         id: 'paid',
-        name: '1:1 paid time',
+        name: '1:1',
         minutes: 60,
         // Paid up front through Stripe, to Understory Collaborative's account. Amount is in
         // cents. Price and refund rule confirmed by webs, Dec 8 2026.
