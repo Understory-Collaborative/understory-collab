@@ -48,8 +48,11 @@ export const BOOKING_MEMBERS = [
         price: { amount: 25000, currency: 'usd', label: '$250' },
         // Guests who cancel at least this many hours ahead get a full refund; later, none.
         refundHoursBefore: 24,
-        // PLACEHOLDER description: confirm wording with webs.
-        description: 'An hour of focused, hands-on time on your project. Paid when you book.',
+        description:
+          'An hour on whatever has your team stuck: shipping, collaboration, AI rollout, or leading through change. Share some context when you book so we can dive right in.',
+        // The guest must say what they want to work on (webs, Dec 9 2026).
+        noteRequired: true,
+        noteLabel: 'What would you like to work on?',
       },
     ],
   },

@@ -943,6 +943,7 @@ async function handleBook(req, res, member, type, env, body) {
   if (!email) errors.push('email is required')
   else if (email.length > LIMITS.email || !EMAIL_RE.test(email)) errors.push('email is invalid')
   if (note.length > LIMITS.note) errors.push('note is too long')
+  if (type.noteRequired && !note) errors.push('note is required')
   if (!Number.isFinite(start)) errors.push('start is invalid')
   if (errors.length > 0) return res.status(400).json({ ok: false, error: errors.join('; ') })
 

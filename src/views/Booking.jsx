@@ -22,6 +22,7 @@ function Booking({ member, host = {} }) {
   const doneHeading = useRef(null)
   const nameRef = useRef(null)
   const emailRef = useRef(null)
+  const noteRef = useRef(null)
 
   // Read after mount: the page also renders on the server, which has no visitor zone.
   useEffect(() => setTimeZone(visitorTimeZone()), [])
@@ -95,11 +96,12 @@ function Booking({ member, host = {} }) {
     if (!email) next.email = 'Please enter your email address.'
     else if (email.length > MAX.email || !EMAIL_RE.test(email))
       next.email = 'Please enter a valid email address, like name@example.com.'
-    if (values.note.trim().length > MAX.note) next.note = `Please keep your note under ${MAX.note} characters.`
+    if (type.noteRequired && !values.note.trim()) next.note = 'Please share a little about what you want to work on.'
+    else if (values.note.trim().length > MAX.note) next.note = `Please keep your note under ${MAX.note} characters.`
     setErrors(next)
     if (next.name) return nameRef.current?.focus()
     if (next.email) return emailRef.current?.focus()
-    if (next.note) return
+    if (next.note) return noteRef.current?.focus()
 
     setStatus('sending')
     try {
@@ -354,15 +356,19 @@ function Booking({ member, host = {} }) {
 
                     <div className="booking-field">
                       <label htmlFor="booking-note">
-                        Anything to share ahead of time? <span className="booking-hint">(optional)</span>
+                        {type.noteLabel || 'Anything to share ahead of time?'}{' '}
+                        <span className="booking-hint">{type.noteRequired ? '(required)' : '(optional)'}</span>
                       </label>
                       <textarea
                         id="booking-note"
                         name="note"
-                        rows={3}
+                        rows={type.noteRequired ? 5 : 3}
+                        ref={noteRef}
                         value={values.note}
                         onChange={handleChange}
                         maxLength={MAX.note}
+                        required={type.noteRequired || undefined}
+                        aria-required={type.noteRequired ? 'true' : undefined}
                         aria-invalid={errors.note ? 'true' : undefined}
                         aria-describedby={errors.note ? 'booking-note-error' : undefined}
                         disabled={sending}
