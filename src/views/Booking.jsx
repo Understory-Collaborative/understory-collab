@@ -153,6 +153,11 @@ function Booking({ member, host = {} }) {
             Book time with {member.name}
           </h1>
           {host.role && <p className="booking-host-role">{host.role}</p>}
+          {host.profileUrl && (
+            <p className="booking-host-about">
+              <a href={host.profileUrl}>About {member.name}</a>
+            </p>
+          )}
           <dl className="booking-facts">
             <div>
               <dt>Meeting</dt>

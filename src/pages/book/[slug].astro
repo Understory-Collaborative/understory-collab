@@ -14,7 +14,9 @@ export function getStaticPaths() {
 const { member } = Astro.props
 // Photo and role come from the member's team profile, when they have a published one.
 const profile = findAuthor(member.slug)
-const host = profile ? { photo: profile.photo, photoAlt: profile.photoAlt, role: profile.role } : {}
+const host = profile
+  ? { photo: profile.photo, photoAlt: profile.photoAlt, role: profile.role, profileUrl: `/about/${profile.slug}` }
+  : {}
 ---
 <BaseLayout
   title={`Book time with ${member.name}`}
