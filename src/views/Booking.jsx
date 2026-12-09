@@ -157,7 +157,7 @@ function Booking({ member, host = {} }) {
               <fieldset className="booking-step">
                 <legend className="booking-step-title">
                   <span className="booking-step-num" aria-hidden="true">1</span>
-                  What would you like to talk about?
+                  Pick a meeting
                 </legend>
                 <div className="booking-types">
                   {member.meetingTypes.map((t) => (
@@ -176,7 +176,7 @@ function Booking({ member, host = {} }) {
                         <span className="booking-type-length">{t.minutes} min</span>
                       </span>
                       <span className="booking-type-desc">{t.description}</span>
-                      <span className="booking-type-check">{t.id === typeId ? '✓ Selected' : 'Select'}</span>
+                      {t.id === typeId && <span className="booking-type-check">✓ Selected</span>}
                     </label>
                   ))}
                 </div>
