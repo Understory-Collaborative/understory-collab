@@ -172,11 +172,12 @@ function Booking({ member, host = {} }) {
                         disabled={sending}
                       />
                       <span className="booking-type-top">
+                        {/* Radio-style mark: an empty ring says "choose one", a filled check says chosen. */}
+                        <span className="booking-type-mark" aria-hidden="true" />
                         <span className="booking-type-name">{t.name}</span>
                         <span className="booking-type-length">{t.minutes} min</span>
                       </span>
                       <span className="booking-type-desc">{t.description}</span>
-                      {t.id === typeId && <span className="booking-type-check">✓ Selected</span>}
                     </label>
                   ))}
                 </div>

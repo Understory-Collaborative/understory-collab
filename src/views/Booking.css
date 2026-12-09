@@ -184,9 +184,39 @@
 
 .booking-type-top {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
   gap: var(--space-3);
+}
+
+/* Signifier: an empty ring on every option, like a radio button. Chosen: lime with a
+   check, so the change is a shape change too, not color alone. */
+.booking-type-mark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 2px solid var(--text-muted);
+  border-radius: 50%;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.booking-type:hover .booking-type-mark {
+  border-color: var(--accent-color);
+}
+
+.booking-type:has(input:checked) .booking-type-mark {
+  background-color: var(--action);
+  border-color: var(--action);
+  color: var(--action-text);
+}
+
+.booking-type:has(input:checked) .booking-type-mark::after {
+  content: '✓';
 }
 
 .booking-type-name {
@@ -197,12 +227,10 @@
 
 .booking-type-length {
   flex: none;
-  padding: 2px var(--space-2);
+  margin-left: auto;
   font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--accent-color);
-  border: 1px solid var(--border-accent);
-  border-radius: var(--radius-pill);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
 }
 
 .booking-type-desc {
@@ -211,17 +239,7 @@
   color: var(--text-secondary);
 }
 
-/* Text state, so "selected" never depends on color. */
-.booking-type-check {
-  margin-top: auto;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--text-muted);
-}
 
-.booking-type:has(input:checked) .booking-type-check {
-  color: var(--accent-color);
-}
 
 /* ---------- time picker ---------- */
 
