@@ -8,6 +8,7 @@ import { getPublishedPosts } from '../../lib/blog.js'
 import { formatDate } from '../../lib/frontmatter.js'
 import { ARCHETYPES, RENAISSANCE } from '../../data/tpmSelfCheckData'
 import { personNode } from '../../lib/structuredData.js'
+import { getBookingMember } from '../../data/bookingData'
 import LucideIcon from '../../components/LucideIcon.astro'
 import '../../views/AuthorProfile.css'
 
@@ -16,6 +17,8 @@ export function getStaticPaths() {
 }
 
 const { author } = Astro.props
+// Members with a booking page get a "Book time" button.
+const booking = getBookingMember(author.slug)
 const tpmType = [...ARCHETYPES, RENAISSANCE].find((type) => type.id === author.tpmType)
 const site = Astro.site ?? new URL('https://understorycollab.com')
 const profile = {
@@ -61,6 +64,13 @@ const posts = (await getPublishedPosts()).filter(
             <p class="author-profile-type">
               TPM type:{' '}
               <a href={`/tpm-types/${tpmType.id}`}>{tpmType.name}</a>
+            </p>
+          )}
+          {booking && (
+            <p class="author-profile-book">
+              <a class="btn btn-primary" href={`/book/${booking.slug}`}>
+                Book time with {author.name}
+              </a>
             </p>
           )}
           {author.elsewhere?.length > 0 && (

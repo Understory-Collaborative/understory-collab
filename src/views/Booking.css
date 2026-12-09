@@ -642,3 +642,13 @@
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
+
+/* Link from the host card to the member's profile. */
+.booking-host-about {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.booking-host-about a {
+  color: var(--accent-color);
+}

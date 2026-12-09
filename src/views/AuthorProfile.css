@@ -203,3 +203,8 @@
     height: 160px;
   }
 }
+
+/* Members with a booking page: the main action on their profile. */
+.author-profile-book {
+  margin: var(--space-4) 0 0;
+}
