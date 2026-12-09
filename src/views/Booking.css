@@ -145,9 +145,10 @@
 /* ---------- meeting types ---------- */
 
 .booking-types {
+  /* One option per row, full width: names and descriptions never squeeze. */
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
 }
 
 .booking-type {
@@ -234,6 +235,8 @@
 }
 
 .booking-type-desc {
+  /* Line up under the name, past the ring. */
+  padding-left: calc(1.375rem + var(--space-3));
   font-size: var(--text-sm);
   line-height: var(--leading-body);
   color: var(--text-secondary);
