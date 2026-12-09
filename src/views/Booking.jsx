@@ -237,7 +237,7 @@ function Booking({ member, host = {} }) {
               <fieldset className="booking-step">
                 <legend className="booking-step-title">
                   <span className="booking-step-num" aria-hidden="true">1</span>
-                  What would you like to talk about?
+                  Pick a meeting
                 </legend>
                 <div className="booking-types">
                   {member.meetingTypes.map((t) => (
@@ -252,13 +252,14 @@ function Booking({ member, host = {} }) {
                         disabled={sending}
                       />
                       <span className="booking-type-top">
+                        {/* Radio-style mark: an empty ring says "choose one", a filled check says chosen. */}
+                        <span className="booking-type-mark" aria-hidden="true" />
                         <span className="booking-type-name">{t.name}</span>
                         <span className="booking-type-length">
                           {t.minutes} min{t.price ? `, ${t.price.label}` : ''}
                         </span>
                       </span>
                       <span className="booking-type-desc">{t.description}</span>
-                      <span className="booking-type-check">{t.id === typeId ? '✓ Selected' : 'Select'}</span>
                     </label>
                   ))}
                 </div>
