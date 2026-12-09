@@ -25,7 +25,7 @@ export const BOOKING_MEMBERS = [
     minNoticeHours: 4, // earliest a slot can be booked, from now (webs, Dec 8 2026)
     daysAhead: 21, // how far ahead slots are offered
     bufferMinutes: 15, // free time kept before and after each meeting (webs, Dec 8 2026)
-    // PLACEHOLDER meeting types: confirm names, lengths, and descriptions with webs.
+    // Meeting types confirmed by webs, Dec 8 2026.
     meetingTypes: [
       {
         id: 'intro',
