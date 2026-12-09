@@ -47,6 +47,11 @@
       "permanent": true
     },
     {
+      "source": "/verena",
+      "destination": "/about/verena",
+      "permanent": false
+    },
+    {
       "source": "/webs",
       "destination": "/about/webs",
       "permanent": false
