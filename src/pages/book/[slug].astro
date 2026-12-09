@@ -1,0 +1,25 @@
+---
+// A member's booking page, at /book/<slug>. One page per member in bookingData.js.
+// The React island fetches open times from /api/booking, which checks the member's
+// calendars server-side, so no calendar details reach the browser.
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Booking from '../../views/Booking.jsx'
+import { BOOKING_MEMBERS } from '../../data/bookingData'
+import { findAuthor } from '../../data/authors'
+
+export function getStaticPaths() {
+  return BOOKING_MEMBERS.map((member) => ({ params: { slug: member.slug }, props: { member } }))
+}
+
+const { member } = Astro.props
+// Photo and role come from the member's team profile, when they have a published one.
+const profile = findAuthor(member.slug)
+const host = profile ? { photo: profile.photo, photoAlt: profile.photoAlt, role: profile.role } : {}
+---
+<BaseLayout
+  title={`Book time with ${member.name}`}
+  description={`Pick a time to talk with ${member.name} at Understory Collaborative.`}
+  noindex
+>
+  <Booking client:load member={member} host={host} />
+</BaseLayout>

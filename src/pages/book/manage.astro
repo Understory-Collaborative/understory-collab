@@ -1,0 +1,9 @@
+---
+// The page behind the Reschedule and Cancel links in booking emails. Static: the island
+// reads the signed link from the URL and talks to /api/booking.
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import ManageBooking from '../../views/ManageBooking.jsx'
+---
+<BaseLayout title="Your booking" description="Reschedule or cancel your meeting." noindex>
+  <ManageBooking client:load />
+</BaseLayout>

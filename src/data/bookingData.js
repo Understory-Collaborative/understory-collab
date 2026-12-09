@@ -1,0 +1,52 @@
+// Booking pages: one per Understory member, at /book/<slug>.
+//
+// This file is public (it ships to the browser). It holds only what a visitor sees:
+// the member's meeting types, working hours, and time zone. Which Google calendars are
+// checked and which one a booking lands on are private and live in Vercel environment
+// variables, read only by api/booking.js. See docs/booking.md.
+//
+// To add a member: add an entry here, then set their env vars (docs/booking.md).
+
+export const BOOKING_MEMBERS = [
+  {
+    slug: 'webs',
+    name: 'webs',
+    // IANA time zone the working hours below are in.
+    timeZone: 'America/Los_Angeles',
+    // Bookable hours per weekday (0 = Sunday). Times are 24h "HH:MM" in timeZone.
+    // Matches webs's Google appointment schedule ("Webs"), confirmed Dec 8 2026.
+    workingHours: {
+      0: [['07:00', '16:00']],
+      1: [['07:00', '18:00']],
+      2: [['07:00', '16:00']],
+      3: [['07:00', '16:00']],
+      4: [['07:00', '16:00']],
+    },
+    minNoticeHours: 4, // earliest a slot can be booked, from now (webs, Dec 8 2026)
+    daysAhead: 21, // how far ahead slots are offered
+    bufferMinutes: 15, // free time kept before and after each meeting (webs, Dec 8 2026)
+    // Meeting types confirmed by webs, Dec 8 2026.
+    meetingTypes: [
+      {
+        id: 'intro',
+        name: 'Intro chat',
+        minutes: 30,
+        description: 'A short first conversation to get to know each other.',
+      },
+      {
+        id: 'scoping',
+        name: 'Scoping call',
+        minutes: 45,
+        description: 'Talk through a specific project and whether we are a fit.',
+      },
+    ],
+  },
+]
+
+export function getBookingMember(slug) {
+  return BOOKING_MEMBERS.find((member) => member.slug === slug) || null
+}
+
+export function getMeetingType(member, typeId) {
+  return member?.meetingTypes.find((type) => type.id === typeId) || null
+}
