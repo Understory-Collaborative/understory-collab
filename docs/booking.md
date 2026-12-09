@@ -70,6 +70,6 @@ Setup:
 
 | Variable | Where | Notes |
 |---|---|---|
-| `BOOKING_STRIPE_SECRET_KEY` | Vercel | UC's Stripe secret key (`sk_live_…`, or `sk_test_…` on Preview). Mark Sensitive. A restricted key needs write access to Checkout Sessions, Refunds, and PaymentIntents. |
+| `BOOKING_STRIPE_SECRET_KEY` | Vercel | UC's Stripe key: a restricted key (`rk_live_…`) on Production, a test key (`sk_test_…` or `rk_test_…`) on Preview. Mark Sensitive. Permissions: Checkout Sessions, Payment Intents, and Refunds write; Charges read. |
 
 Optional backup: in Stripe, add a webhook to `https://understorycollab.com/api/booking` for `checkout.session.completed`. It books the meeting even if the guest closes the tab before returning. No signing secret is needed: the API re-reads every session from Stripe with the secret key, so a forged event can't book or refund anything.
