@@ -39,6 +39,18 @@ export const BOOKING_MEMBERS = [
         minutes: 45,
         description: 'Talk through a specific project and whether we are a fit.',
       },
+      {
+        id: 'paid',
+        name: '1:1 paid time',
+        minutes: 60,
+        // Paid up front through Stripe, to Understory Collaborative's account. Amount is in
+        // cents. Price and refund rule confirmed by webs, Dec 8 2026.
+        price: { amount: 25000, currency: 'usd', label: '$250' },
+        // Guests who cancel at least this many hours ahead get a full refund; later, none.
+        refundHoursBefore: 24,
+        // PLACEHOLDER description: confirm wording with webs.
+        description: 'An hour of focused, hands-on time on your project. Paid when you book.',
+      },
     ],
   },
 ]

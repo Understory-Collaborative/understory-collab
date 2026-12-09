@@ -27,6 +27,21 @@
  *   BOOKING_<SLUG>_NOTIFY_TO       — where the member's "new booking" email goes
  *   BOOKING_<SLUG>_VIDEO_URL       — optional: video link put in the invite
  *   RESEND_API_KEY                 — already used by the contact form
+ *   BOOKING_STRIPE_SECRET_KEY      — Understory Collaborative's Stripe secret key, for
+ *                                    meeting types with a price (paid up front)
+ *
+ * Paid meeting types (a `price` in bookingData.js):
+ *   - POST books nothing yet. It re-checks the slot and returns a Stripe Checkout URL.
+ *   - After paying, Stripe sends the guest back to /book/<slug>?paid=<session id>, and the
+ *     page asks us to confirm. A Stripe webhook (checkout.session.completed) can do the same
+ *     thing as a backup, in case the guest closes the tab. Either way we read the session
+ *     back from Stripe with our secret key, so neither request is trusted on its own.
+ *   - The calendar event's ID is derived from the Checkout session, so confirming twice
+ *     books once.
+ *   - The slot is not held while the guest pays. If it was taken meanwhile, we refund in
+ *     full and email the guest.
+ *   - Cancelling refunds in full when the guest cancels at least `refundHoursBefore` hours
+ *     ahead, or when the member cancels (the member's email has its own links).
  *
  * Privacy: never logs a guest's name, email, or note, and never returns calendar IDs or
  * event details to the browser, only open start times.
@@ -244,6 +259,17 @@ async function openSlots(member, type, env) {
   return freeSlots(member, type, candidates, busy)
 }
 
+// For a paid booking confirmed after checkout: the time only has to be in the future and
+// still free (with buffer). The notice window is not re-applied, since the guest picked the
+// slot while it was open and may have spent a while paying.
+async function slotStillFree(member, type, env, start) {
+  if (start <= Date.now()) return false
+  const token = await getAccessToken(env.googleUser)
+  const end = start + type.minutes * 60_000
+  const busy = await getBusy(token, env.busyCalendars, start - 3600_000, end + 3600_000)
+  return freeSlots(member, type, [start], busy).length === 1
+}
+
 // ---------- Zoom (Server-to-Server OAuth app on the member's Zoom account) ----------
 // Every Zoom call is best effort: a Zoom problem never blocks a booking, a move, or a
 // cancellation. The member's notice email says when Zoom failed.
@@ -330,18 +356,22 @@ function linkKey() {
 
 const sign = (value) => crypto.createHmac('sha256', linkKey()).update(value).digest('base64url').slice(0, 32)
 
-function makeRef(memberSlug, eventId) {
-  return `${memberSlug}.${eventId}.${sign(`${memberSlug}.${eventId}`)}`
+// Guest links: "<member>.<eventId>.<sig>". The member's own links add an "m" marker
+// ("<member>.<eventId>.m.<sig>") so a member cancelling always refunds a paid booking.
+function makeRef(memberSlug, eventId, forMember = false) {
+  const body = forMember ? `${memberSlug}.${eventId}.m` : `${memberSlug}.${eventId}`
+  return `${body}.${sign(body)}`
 }
 
 function readRef(ref) {
   const parts = String(ref || '').split('.')
-  if (parts.length !== 3) return null
-  const [memberSlug, eventId, signature] = parts
-  const expected = Buffer.from(sign(`${memberSlug}.${eventId}`))
+  if (parts.length !== 3 && !(parts.length === 4 && parts[2] === 'm')) return null
+  const signature = parts.pop()
+  const body = parts.join('.')
+  const expected = Buffer.from(sign(body))
   const given = Buffer.from(signature)
   if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return null
-  return { memberSlug, eventId }
+  return { memberSlug: parts[0], eventId: parts[1], isMember: parts.length === 3 }
 }
 
 function siteOrigin(req) {
@@ -376,6 +406,7 @@ async function loadBooking(env, eventId) {
     guestEmail: props.guestEmail,
     guestTimeZone: props.guestTimeZone,
     zoomId: props.zoomId,
+    paymentIntent: props.paymentIntent || '',
     videoUrl: event.location || '',
     note: props.note || '',
     start: Date.parse(event.start.dateTime),
@@ -496,7 +527,9 @@ const COPY = {
 }
 
 // Email the guest (with the calendar update) and the member about a booking change.
-async function sendUpdates(kind, { member, type, env, booking, eventId, sequence, origin, zoomFailed, previousStart }) {
+// `payment` (paid types only): { label: '$250', refunded: true | false } — refunded is set
+// on cancellation only.
+async function sendUpdates(kind, { member, type, env, booking, eventId, sequence, origin, zoomFailed, previousStart, payment }) {
   const copy = COPY[kind]
   const { guestName, guestEmail, guestTimeZone, start, end, videoUrl, note } = booking
   const organizer = { name: `${member.name} (Understory Collaborative)`, email: emailAddress(env.from) }
@@ -528,11 +561,17 @@ async function sendUpdates(kind, { member, type, env, booking, eventId, sequence
     },
   ]
 
-  const ref = makeRef(member.slug, eventId)
-  const links =
-    kind === 'cancelled'
-      ? null
-      : { reschedule: manageUrl(origin, ref, 'reschedule'), cancel: manageUrl(origin, ref, 'cancel') }
+  const linksFor = (ref) =>
+    kind === 'cancelled' ? null : { reschedule: manageUrl(origin, ref, 'reschedule'), cancel: manageUrl(origin, ref, 'cancel') }
+  const links = linksFor(makeRef(member.slug, eventId))
+  const memberLinks = linksFor(makeRef(member.slug, eventId, true))
+  const paymentRow = !payment
+    ? null
+    : kind === 'cancelled'
+      ? ['Refund', payment.refunded ? `${payment.label}, back to the card used, usually in 5 to 10 business days` : `None (cancelled less than ${type.refundHoursBefore} hours before)`]
+      : kind === 'booked'
+        ? ['Paid', payment.label]
+        : null
   const guestWhen = formatWhen(start, guestTimeZone || member.timeZone)
   const memberWhen = formatWhen(start, member.timeZone)
   const what = `${type.name} with ${member.name}`
@@ -542,6 +581,7 @@ async function sendUpdates(kind, { member, type, env, booking, eventId, sequence
     [kind === 'cancelled' ? 'Was' : 'When', escapeHtml(guestWhen)],
     previousStart ? ['Before', escapeHtml(formatWhen(previousStart, guestTimeZone || member.timeZone))] : null,
     kind === 'cancelled' ? null : ['Length', `${type.minutes} minutes`],
+    paymentRow,
   ].filter(Boolean)
   const guestIntro =
     kind === 'booked'
@@ -596,6 +636,7 @@ async function sendUpdates(kind, { member, type, env, booking, eventId, sequence
       ['Guest', `${escapeHtml(guestName)} &lt;${escapeHtml(guestEmail)}&gt;`],
       [kind === 'cancelled' ? 'Was' : 'When', escapeHtml(memberWhen)],
       previousStart ? ['Before', escapeHtml(formatWhen(previousStart, member.timeZone))] : null,
+      paymentRow,
       note ? ['Note', escapeHtml(note)] : null,
       ...warnings.map((w) => ['Warning', escapeHtml(w)]),
     ].filter(Boolean)
@@ -604,17 +645,281 @@ async function sendUpdates(kind, { member, type, env, booking, eventId, sequence
       to: [env.notifyTo],
       reply_to: guestEmail,
       subject: `${copy.memberSubject}: ${type.name} with ${guestName}, ${memberWhen}`,
-      text: memberRows.map(([l, v]) => `${l}: ${v.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>')}`).join('\n'),
+      text: [
+        ...memberRows.map(([l, v]) => `${l}: ${v.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>')}`),
+        memberLinks ? `Reschedule: ${memberLinks.reschedule}` : null,
+        memberLinks ? `Cancel: ${memberLinks.cancel}` : null,
+      ]
+        .filter(Boolean)
+        .join('\n'),
       html: emailHtml({
         heading: `${copy.memberSubject}: ${type.name}`,
         intro: `${type.name} with ${guestName}.`,
         rows: memberRows,
         videoUrl: kind === 'cancelled' ? '' : videoUrl,
-        links,
+        links: memberLinks,
       }),
     })
   }
   return emailed
+}
+
+// The calendar event a booking writes, minus its private properties.
+function eventBody({ member, type, guestName, email, note, videoUrl, start, end, label }) {
+  return {
+    summary: `${type.name}: ${guestName} + ${member.name}`,
+    description: [
+      `${type.name} with ${member.name} (Understory Collaborative).`,
+      `Guest: ${guestName} <${email}>`,
+      label ? `Paid: ${label}` : null,
+      note ? `Note: ${note}` : null,
+      videoUrl ? `Join: ${videoUrl}` : null,
+    ]
+      .filter(Boolean)
+      .join('\n'),
+    location: videoUrl || undefined,
+    start: { dateTime: new Date(start).toISOString(), timeZone: member.timeZone },
+    end: { dateTime: new Date(end).toISOString(), timeZone: member.timeZone },
+    reminders: { useDefault: true },
+  }
+}
+
+// ---------- Stripe (paid meeting types) ----------
+// Plain REST calls with the secret key: no SDK. Stripe takes form-encoded bodies.
+
+const stripeKey = () => (process.env.BOOKING_STRIPE_SECRET_KEY || '').trim()
+
+function formEncode(value, prefix = '', out = new URLSearchParams()) {
+  for (const [key, v] of Object.entries(value)) {
+    if (v === undefined || v === null || v === '') continue
+    const name = prefix ? `${prefix}[${key}]` : key
+    if (typeof v === 'object') formEncode(v, name, out)
+    else out.append(name, String(v))
+  }
+  return out
+}
+
+async function stripeFetch(path, { method = 'GET', params, idempotencyKey } = {}) {
+  const headers = { Authorization: `Bearer ${stripeKey()}` }
+  if (params) headers['Content-Type'] = 'application/x-www-form-urlencoded'
+  if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey
+  const res = await fetch(`https://api.stripe.com/v1${path}`, {
+    method,
+    headers,
+    body: params ? formEncode(params).toString() : undefined,
+  })
+  const data = await res.json().catch(() => ({}))
+  return { ok: res.ok, status: res.status, data, replayed: res.headers.get('idempotent-replayed') === 'true' }
+}
+
+// One calendar event per Checkout session. Google event IDs allow 0-9 and a-v; hex fits.
+const paidEventId = (sessionId) => `pd${crypto.createHash('sha256').update(sessionId).digest('hex').slice(0, 40)}`
+
+const guestCanRefund = (type, start, now = Date.now()) => now <= start - (type.refundHoursBefore || 0) * 3600_000
+
+// Step 1 of a paid booking: hand the guest to Stripe Checkout. Nothing is booked yet.
+async function startCheckout(req, res, member, type, guest) {
+  if (!stripeKey()) {
+    console.error('BOOKING_STRIPE_SECRET_KEY not set')
+    return res.status(503).json({ ok: false, error: 'Payments are not set up yet.' })
+  }
+  const origin = siteOrigin(req)
+  const { guestName, email, note, guestTimeZone, start } = guest
+  const result = await stripeFetch('/checkout/sessions', {
+    method: 'POST',
+    params: {
+      mode: 'payment',
+      customer_email: email,
+      line_items: [
+        {
+          quantity: 1,
+          price_data: {
+            currency: type.price.currency,
+            unit_amount: type.price.amount,
+            product_data: {
+              name: `${type.name} with ${member.name}`,
+              description: `${type.minutes} minutes, ${formatWhen(start, guestTimeZone || member.timeZone)}`,
+            },
+          },
+        },
+      ],
+      // Stripe's shortest allowed expiry. The slot is re-checked when payment comes back.
+      expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
+      // Read back when payment completes. Only readable with our secret key.
+      metadata: {
+        booking: '1',
+        member: member.slug,
+        type: type.id,
+        start: String(start),
+        guestName,
+        guestEmail: email,
+        guestTimeZone,
+        note: note.slice(0, 500),
+        origin,
+      },
+      payment_intent_data: {
+        description: `${type.name} with ${member.name}`,
+        metadata: { member: member.slug, type: type.id },
+      },
+      success_url: `${origin}/book/${member.slug}?paid={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/book/${member.slug}`,
+    },
+  })
+  if (!result.ok || !result.data.url) {
+    console.error('Stripe checkout failed with status', result.status, result.data?.error?.code || '')
+    return res.status(502).json({ ok: false, error: 'Could not start payment right now.' })
+  }
+  return res.status(200).json({ ok: true, checkoutUrl: result.data.url })
+}
+
+// The guest paid but the time was taken while they were paying.
+async function sendTakenEmails({ member, type, env, guestName, guestEmail, guestTimeZone, start, label, origin }) {
+  const when = formatWhen(start, guestTimeZone || member.timeZone)
+  const intro = `Hi ${guestName}, someone else booked ${when} while you were paying, so we couldn't book it for you.`
+  const rows = [
+    ['What', escapeHtml(`${type.name} with ${member.name}`)],
+    ['Time you picked', escapeHtml(when)],
+    ['Refund', `${escapeHtml(label)}, in full, back to the card used, usually in 5 to 10 business days`],
+  ]
+  const closing = `Please pick another time at ${origin}/book/${member.slug}. Sorry for the trouble.`
+  const emailed = await sendEmail({
+    from: env.from,
+    to: [guestEmail],
+    reply_to: emailAddress(env.from),
+    subject: `Refunded: ${type.name} with ${member.name}, that time was just taken`,
+    text: [intro, '', ...rows.map(([l, v]) => `${l}: ${v.replace(/<[^>]+>/g, '')}`), '', closing, '', member.name, 'Understory Collaborative'].join('\n'),
+    html: emailHtml({ heading: 'That time was just taken', intro, rows, closing, signature: member.name }),
+  })
+  if (env.notifyTo) {
+    const memberRows = [
+      ['Guest', `${escapeHtml(guestName)} &lt;${escapeHtml(guestEmail)}&gt;`],
+      ['Time they picked', escapeHtml(formatWhen(start, member.timeZone))],
+      ['Refund', `${escapeHtml(label)}, in full`],
+      emailed ? null : ['Warning', 'The guest email did not send. Reach out to them directly.'],
+    ].filter(Boolean)
+    await sendEmail({
+      from: env.from,
+      to: [env.notifyTo],
+      reply_to: guestEmail,
+      subject: `Refunded: ${type.name} with ${guestName}, the time was taken during payment`,
+      text: memberRows.map(([l, v]) => `${l}: ${v.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>')}`).join('\n'),
+      html: emailHtml({
+        heading: `Refunded: ${type.name}`,
+        intro: `${guestName} paid, but the time was booked by someone else first. We refunded them in full.`,
+        rows: memberRows,
+      }),
+    })
+  }
+}
+
+// Step 2 of a paid booking: payment is back. Safe to call more than once for one session
+// (success page and webhook may both call it): the event ID is fixed per session, and
+// refunds use an idempotency key.
+// Returns { status: 'booked' | 'refunded' | 'cancelled' | 'unpaid' | 'invalid', ... }.
+async function finalizePaid(sessionId) {
+  if (!/^cs_[A-Za-z0-9_]{10,200}$/.test(sessionId) || !stripeKey()) return { status: 'invalid' }
+  const fetched = await stripeFetch(
+    `/checkout/sessions/${encodeURIComponent(sessionId)}?expand[]=payment_intent.latest_charge`,
+  )
+  if (fetched.status === 404) return { status: 'invalid' }
+  if (!fetched.ok) throw new Error(`Stripe session read failed: ${fetched.status}`)
+  const session = fetched.data
+  const meta = session.metadata || {}
+  const member = meta.booking === '1' ? getBookingMember(meta.member) : null
+  const type = getMeetingType(member, meta.type)
+  if (!member || !type?.price) return { status: 'invalid' }
+
+  const start = Number(meta.start)
+  const result = { member, type, start }
+  if (session.payment_status !== 'paid') return { ...result, status: 'unpaid' }
+
+  const env = memberEnv(member)
+  const intent = session.payment_intent || {}
+  const eventId = paidEventId(session.id)
+
+  // Already booked (or booked, then cancelled)?
+  const existing = await calendarFetch(env, `/events/${eventId}`)
+  if (existing.ok) {
+    const event = await existing.json()
+    return { ...result, status: event.status === 'cancelled' ? 'cancelled' : 'booked' }
+  }
+  if (existing.status !== 404 && existing.status !== 410) throw new Error(`Event read failed: ${existing.status}`)
+  if (intent.metadata?.bookingCancelled === '1') return { ...result, status: 'cancelled' }
+  if ((intent.latest_charge?.amount_refunded || 0) > 0) return { ...result, status: 'refunded' }
+
+  const guestName = meta.guestName
+  const guestEmail = meta.guestEmail
+  const guestTimeZone = meta.guestTimeZone || ''
+  const note = meta.note || ''
+  const origin = meta.origin || 'https://understorycollab.com'
+  const label = type.price.label
+
+  if (!(await slotStillFree(member, type, env, start))) {
+    const refund = await stripeFetch('/refunds', {
+      method: 'POST',
+      params: { payment_intent: intent.id, reason: 'requested_by_customer', metadata: { why: 'slot_taken' } },
+      idempotencyKey: `slot-taken-${session.id}`,
+    })
+    if (!refund.ok) throw new Error(`Refund failed: ${refund.status}`)
+    if (!refund.replayed) {
+      await sendTakenEmails({ member, type, env, guestName, guestEmail, guestTimeZone, start, label, origin })
+    }
+    return { ...result, status: 'refunded' }
+  }
+
+  // Claim the slot first with the fixed event ID: a second caller gets 409 and stops here.
+  const end = start + type.minutes * 60_000
+  const privateProps = (zoomId) => ({
+    booking: '1',
+    type: type.id,
+    guestName,
+    guestEmail,
+    guestTimeZone,
+    zoomId,
+    note: note.slice(0, 900),
+    paymentIntent: intent.id || '',
+  })
+  const insert = await calendarFetch(env, '/events?sendUpdates=none', {
+    method: 'POST',
+    body: JSON.stringify({
+      id: eventId,
+      ...eventBody({ member, type, guestName, email: guestEmail, note, videoUrl: env.videoUrl, start, end, label }),
+      extendedProperties: { private: privateProps('') },
+    }),
+  })
+  if (insert.status === 409) return { ...result, status: 'booked' }
+  if (!insert.ok) throw new Error(`Event insert failed: ${insert.status}`)
+
+  const zoom = await createZoomMeeting(env.zoom, {
+    topic: `${type.name}: ${guestName} + ${member.name}`,
+    start,
+    minutes: type.minutes,
+    timeZone: member.timeZone,
+  })
+  const videoUrl = zoom?.url || env.videoUrl
+  if (zoom) {
+    const patch = await calendarFetch(env, `/events/${eventId}?sendUpdates=none`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        ...eventBody({ member, type, guestName, email: guestEmail, note, videoUrl, start, end, label }),
+        extendedProperties: { private: privateProps(zoom.id) },
+      }),
+    })
+    if (!patch.ok) console.error('Paid booking Zoom patch failed with status', patch.status)
+  }
+
+  const emailed = await sendUpdates('booked', {
+    member,
+    type,
+    env,
+    booking: { guestName, guestEmail, guestTimeZone, start, end, videoUrl, note },
+    eventId,
+    sequence: 0,
+    origin,
+    zoomFailed: hasZoom(env.zoom) && !zoom,
+    payment: { label },
+  })
+  return { ...result, status: 'booked', emailed }
 }
 
 // ---------- handlers ----------
@@ -647,8 +952,10 @@ async function handleBook(req, res, member, type, env, body) {
     return res.status(409).json({ ok: false, error: 'That time was just taken. Please pick another.' })
   }
 
-  const end = start + type.minutes * 60_000
   const guestName = name.replace(/[\r\n]+/g, ' ')
+  if (type.price) return startCheckout(req, res, member, type, { guestName, email, note, guestTimeZone, start })
+
+  const end = start + type.minutes * 60_000
   // A fresh Zoom meeting per booking, on the member's own Zoom account. If Zoom is down
   // or not set up, fall back to the member's fixed link (if any) rather than fail.
   const zoom = await createZoomMeeting(env.zoom, {
@@ -663,19 +970,7 @@ async function handleBook(req, res, member, type, env, body) {
   const eventRes = await calendarFetch(env, '/events?sendUpdates=none', {
     method: 'POST',
     body: JSON.stringify({
-      summary: `${type.name}: ${guestName} + ${member.name}`,
-      description: [
-        `${type.name} with ${member.name} (Understory Collaborative).`,
-        `Guest: ${guestName} <${email}>`,
-        note ? `Note: ${note}` : null,
-        videoUrl ? `Join: ${videoUrl}` : null,
-      ]
-        .filter(Boolean)
-        .join('\n'),
-      location: videoUrl || undefined,
-      start: { dateTime: new Date(start).toISOString(), timeZone: member.timeZone },
-      end: { dateTime: new Date(end).toISOString(), timeZone: member.timeZone },
-      reminders: { useDefault: true },
+      ...eventBody({ member, type, guestName, email, note, videoUrl, start, end }),
       // Read back by the cancel/reschedule links. Private: only calendar editors see it.
       extendedProperties: {
         private: {
@@ -735,12 +1030,44 @@ async function handleManage(req, res, params) {
       typeName: type.name,
       minutes: type.minutes,
       start: new Date(booking.start).toISOString(),
+      // Paid bookings: what cancelling now would mean for a refund.
+      paid: booking.paymentIntent
+        ? {
+            label: type.price?.label || '',
+            refundHoursBefore: type.refundHoursBefore || 0,
+            refundable: ref.isMember || guestCanRefund(type, booking.start),
+          }
+        : null,
     })
   }
 
   const origin = siteOrigin(req)
 
   if (action === 'cancel') {
+    // Paid: refund first (in full, or not at all), so a failed refund leaves the booking in
+    // place rather than cancelled without the money back.
+    let payment
+    if (booking.paymentIntent) {
+      const refunded = ref.isMember || guestCanRefund(type, booking.start)
+      if (refunded) {
+        const refund = await stripeFetch('/refunds', {
+          method: 'POST',
+          params: { payment_intent: booking.paymentIntent, reason: 'requested_by_customer', metadata: { why: 'cancelled' } },
+          idempotencyKey: `cancel-${ref.eventId}`,
+        })
+        // Already refunded counts as done.
+        if (!refund.ok && refund.data?.error?.code !== 'charge_already_refunded') {
+          console.error('Booking refund failed with status', refund.status, refund.data?.error?.code || '')
+          return res.status(502).json({ ok: false, error: 'Could not refund right now, so nothing was cancelled.' })
+        }
+      }
+      // Mark the payment so a late Stripe webhook never re-books it.
+      await stripeFetch(`/payment_intents/${encodeURIComponent(booking.paymentIntent)}`, {
+        method: 'POST',
+        params: { metadata: { bookingCancelled: '1' } },
+      })
+      payment = { label: type.price?.label || '', refunded }
+    }
     const del = await calendarFetch(env, `/events/${encodeURIComponent(ref.eventId)}?sendUpdates=none`, {
       method: 'DELETE',
     })
@@ -758,8 +1085,9 @@ async function handleManage(req, res, params) {
       sequence: (booking.event.sequence || 0) + 1,
       origin,
       zoomFailed: !zoomOk,
+      payment,
     })
-    return res.status(200).json({ ok: true, status: 'cancelled' })
+    return res.status(200).json({ ok: true, status: 'cancelled', refunded: payment ? payment.refunded : null })
   }
 
   if (action === 'reschedule') {
@@ -820,6 +1148,29 @@ export default async function handler(req, res) {
   const params = req.method === 'GET' ? req.query || {} : body
 
   try {
+    // Stripe webhook (checkout.session.completed). The body is only a hint: finalizePaid
+    // reads the session back from Stripe, so a forged event can't book or refund anything.
+    if (req.method === 'POST' && body.object === 'event') {
+      const sessionId = body.type === 'checkout.session.completed' ? asString(body.data?.object?.id) : ''
+      if (sessionId) await finalizePaid(sessionId)
+      return res.status(200).json({ received: true })
+    }
+
+    // The booking page, back from Stripe Checkout.
+    if (req.method === 'POST' && params.action === 'confirmPaid') {
+      const done = await finalizePaid(asString(params.session))
+      if (done.status === 'invalid') return res.status(404).json({ ok: false, error: 'Payment not found.' })
+      return res.status(200).json({
+        ok: true,
+        status: done.status,
+        type: done.type.id,
+        typeName: done.type.name,
+        minutes: done.type.minutes,
+        start: new Date(done.start).toISOString(),
+        emailed: done.emailed,
+      })
+    }
+
     if (params.ref) {
       if (!process.env.BOOKING_GOOGLE_SA_KEY) return res.status(503).json({ ok: false, error: 'Booking is not set up yet.' })
       return await handleManage(req, res, params)
