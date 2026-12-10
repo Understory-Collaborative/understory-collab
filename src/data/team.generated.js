@@ -2,36 +2,6 @@
 // Don't edit by hand: each person edits their own Doc, and the next sync rewrites this.
 export const DRIVE_PROFILES = [
   {
-    "slug": "verena",
-    "name": "Verena",
-    "alternateName": "Verena Bryan",
-    "role": "Co-founder",
-    "tpmType": "conductor",
-    "elsewhere": [
-      {
-        "name": "LinkedIn",
-        "url": "https://www.linkedin.com/in/verena-bryan/"
-      }
-    ],
-    "sameAs": [
-      "https://www.linkedin.com/in/verena-bryan/"
-    ],
-    "aliases": [],
-    "bio": [
-      "Verena Bryan is a strategist, humane technologist, and teacher at heart who has a particular fondness for untangling organizational messes.",
-      "She has spent more than twenty years across education and technology, first teaching children and then discovering that adults need many of the same things: clear directions, meaningful feedback, and occasionally a little encouragement.",
-      "Her career has taken her through classroom teaching, instructional coaching, product management, customer success, and organizational consulting. She holds master's degrees in Education and Leadership.",
-      "Verena is driven by curiosity, a love of systems thinking, and the belief that technology should make life better for humans, not the other way around. She's usually the person in the room asking, \"But what problem are we actually trying to solve?\"",
-      "Outside of Understory, she runs her own consulting practice, serves as her community president, and coaches Special Olympics."
-    ],
-    "driveId": "1OJZMA1lhy0yTGQbM-LNpH7ekt0z4LH_--sJ1polB-k0",
-    "updated": "2026-12-09",
-    "photo": "/team/verena-5aa9036348eb.webp",
-    "photoAlt": "Hedcut portrait of Verena",
-    "photoHash": "5aa9036348eb",
-    "draft": false
-  },
-  {
     "slug": "webs",
     "name": "webs",
     "alternateName": "Stephanie Weber",
@@ -79,10 +49,40 @@ export const DRIVE_PROFILES = [
       "At ThoughtWorks she worked across full-stack development, security, and infrastructure, including a rebuild of how an airline manages aircraft maintenance and a GDPR build for a global fashion brand. She builds everything to be secure, accessible, and transparent by default."
     ],
     "driveId": "1tmbX-qDsmXZs5oWHeJLpSrGdpYOVSeQGvxQlfry1UiI",
-    "updated": "2026-10-22",
+    "updated": "2026-12-09",
     "photo": "/team/webs-b4bead205f2a.webp",
     "photoAlt": "Hedcut portrait of webs",
     "photoHash": "b4bead205f2a",
+    "draft": false
+  },
+  {
+    "slug": "verena",
+    "name": "Verena",
+    "alternateName": "Verena Bryan",
+    "role": "Co-founder",
+    "tpmType": "conductor",
+    "elsewhere": [
+      {
+        "name": "LinkedIn",
+        "url": "https://www.linkedin.com/in/verena-bryan/"
+      }
+    ],
+    "sameAs": [
+      "https://www.linkedin.com/in/verena-bryan/"
+    ],
+    "aliases": [],
+    "bio": [
+      "Verena Bryan is a strategist, humane technologist, and teacher at heart who has a particular fondness for untangling organizational messes.",
+      "She has spent more than twenty years across education and technology, first teaching children and then discovering that adults need many of the same things: clear directions, meaningful feedback, and occasionally a little encouragement.",
+      "Her career has taken her through classroom teaching, instructional coaching, product management, customer success, and organizational consulting. She holds master's degrees in Education and Leadership.",
+      "Verena is driven by curiosity, a love of systems thinking, and the belief that technology should make life better for humans, not the other way around. She's usually the person in the room asking, \"But what problem are we actually trying to solve?\"",
+      "Outside of Understory, she runs her own consulting practice, serves as her community president, and coaches Special Olympics."
+    ],
+    "driveId": "1OJZMA1lhy0yTGQbM-LNpH7ekt0z4LH_--sJ1polB-k0",
+    "updated": "2026-12-09",
+    "photo": "/team/verena-5aa9036348eb.webp",
+    "photoAlt": "Hedcut portrait of Verena",
+    "photoHash": "5aa9036348eb",
     "draft": false
   }
 ]
