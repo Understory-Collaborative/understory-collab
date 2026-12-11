@@ -299,30 +299,8 @@
 
 /* How We Work (white) — three columns */
 .how-we-work {
-  position: relative;
-  overflow: hidden;
-  padding: var(--space-16) 0 calc(var(--space-16) * 3);
+  padding: var(--space-16) 0;
   background-color: var(--bg-primary);
-}
-
-/* The first step's name, set huge and cropped by the section's bottom right edge, so the
-   section reads as having depth behind the three steps. Decorative only: hidden from
-   assistive tech, and the steps keep their own headings. */
-.how-we-work-ghost {
-  position: absolute;
-  right: -3vw;
-  bottom: -0.3em;
-  font-size: clamp(9rem, 24vw, 22rem);
-  font-weight: var(--weight-extrabold);
-  letter-spacing: -0.04em;
-  line-height: 1;
-  color: var(--brand-tint);
-  pointer-events: none;
-  user-select: none;
-}
-
-.how-we-work .section-container {
-  position: relative;
 }
 
 .how-we-work h2 {
