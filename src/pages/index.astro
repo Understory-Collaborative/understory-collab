@@ -3,25 +3,22 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import seedIcon from '../assets/noun-seed-6474297.svg'
 import sproutIcon from '../assets/noun-sprout-7907397.svg'
 import treeStepIcon from '../assets/noun-tree-201654.svg'
-import ucLogo from '../assets/UC_Logo.png'
 import '../views/Home.css'
 ---
 <BaseLayout description="When a project is late, a team is stuck, or your tooling has gotten away from you, we've worked through it before. Start wherever you're stuck.">
   <div class="home">
     <section class="home-hero" aria-labelledby="hero-heading">
       <div class="home-hero-content">
-        <div class="home-hero-text">
-          <h1 id="hero-heading" class="home-hero-title">
-            Stuck isn't failing. Let's get it moving.
-          </h1>
+        <h1 id="hero-heading" class="home-hero-title">
+          Stuck isn't failing. Let's get it moving.
+        </h1>
+        <div class="home-hero-side">
           <p class="home-hero-description">
             Whether the project is late, the team is stuck, or the tooling has
             gotten away from you, we've worked through it before. Start wherever
             you are.
           </p>
-        </div>
-        <div class="home-hero-logo">
-          <img src={ucLogo.src} alt="Understory Collaborative" />
+          <a href="/contact" class="btn btn-primary">Start a conversation</a>
         </div>
       </div>
     </section>
@@ -56,6 +53,40 @@ import '../views/Home.css'
             <a href="/offers/ship" class="offering-link">How Ship works</a>
           </li>
         </ul>
+      </div>
+    </section>
+
+
+    <section class="dm-scene" aria-labelledby="dm-scene-heading">
+      <div class="section-container">
+        <p class="section-eyebrow">When a project is stuck</p>
+        <h2 id="dm-scene-heading">Your DMs with the team, before and after.</h2>
+        <div class="dm-pair">
+          <figure class="dm-side">
+            <figcaption class="dm-label">Before</figcaption>
+            <ol class="dm-pile" role="list" aria-label="Direct messages before working with us">
+              <li class="dm dm--you"><span class="dm-meta">You, Mon 9:02</span>Any update on the portal?</li>
+              <li class="dm dm--lead"><span class="dm-meta">Eng lead, Mon 11:40</span>Still on track 👍</li>
+              <li class="dm dm--you"><span class="dm-meta">You, Wed 8:15</span>Is Nov 14 still good?</li>
+              <li class="dm dm--lead"><span class="dm-meta">Eng lead, Wed 4:52</span>Should be! Checking with the team</li>
+              <li class="dm dm--you"><span class="dm-meta">You, Fri 4:47</span>Sales is asking. Do we have a date?</li>
+              <li class="dm dm--you"><span class="dm-meta">You, Fri 6:30</span>?</li>
+              <li class="dm dm--you"><span class="dm-meta">You, Mon 8:01</span>any update??</li>
+              <li class="dm dm--lead"><span class="dm-meta">Eng lead, Mon 3:18</span>Looks like it'll slip. Will know more next week</li>
+            </ol>
+            <p class="dm-caption">You want to grab the team by the shoulders and shake a real date out of them.</p>
+          </figure>
+          <figure class="dm-side dm-side--after">
+            <figcaption class="dm-label">After working with us</figcaption>
+            <p class="dm dm--lead dm--clear">
+              <span class="dm-meta">Eng lead, Mon 9:00, before you asked</span>
+              Portal is on track for <strong>Jan 23</strong>. One risk: we need payments
+              access from the platform team by Jan 9. If that slips, we ship without saved
+              cards and add them Feb 6.
+            </p>
+            <p class="dm-caption dm-caption--after">The team gives you a date they believe, and they tell you what it depends on.</p>
+          </figure>
+        </div>
       </div>
     </section>
 
@@ -110,6 +141,7 @@ import '../views/Home.css'
     </section>
 
     <section class="how-we-work" aria-labelledby="how-we-work-heading">
+      <span class="how-we-work-ghost" aria-hidden="true">Root</span>
       <div class="section-container">
         <h2 id="how-we-work-heading">How we work</h2>
         <ul class="work-grid" role="list">

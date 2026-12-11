@@ -5,7 +5,7 @@
 /* Home hero (grey band) — larger display headline than the shared .page-hero.
    Left-aligned within the 1200px content column, matching the sections below. */
 .home-hero {
-  padding: var(--space-16) 0;
+  padding: calc(var(--space-16) * 1.5) 0;
   text-align: left;
   background-color: var(--accent-warm-tint);
   border-bottom: 1px solid var(--border-color);
@@ -19,57 +19,37 @@
   background-color: #37490f;
 }
 
-/* Same wrapper geometry as .section-container so the hero text lines up exactly with the
-   section content below it (1200px column, gutter padding on the content itself). On wide
-   screens it becomes a two-column row: the statement on the left, the canopy mark on the
-   right, so the hero has a focal anchor instead of reading as text on a flat band. */
+/* Same wrapper geometry as .section-container so the hero lines up with the sections below.
+   Asymmetric on wide screens: the headline takes the wider left column and the supporting
+   line sits low in the narrow right column, so the empty space above it does the framing. */
 .home-hero-content {
   max-width: var(--layout-content-max);
   margin: 0 auto;
   padding: 0 var(--layout-gutter);
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-}
-
-.home-hero-text {
-  flex: 1 1 60%;
-  min-width: 0;
-}
-
-/* Framed brand logo — the hero focal. The UC badge sits in a matte frame (card surface,
-   hairline border, soft olive shadow) so it reads as a framed mark rather than a floating
-   icon. Hidden on narrow screens where the column stacks and the headline owns the width. */
-.home-hero-logo {
-  flex: 0 0 auto;
-  align-self: center;
-  width: clamp(180px, 26vw, 300px);
-  aspect-ratio: 1;
-  padding: var(--space-3);
   display: grid;
-  place-items: center;
-  background-color: var(--surface-card);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-md);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--space-12);
+  align-items: end;
 }
 
-.home-hero-logo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: var(--radius-pill);
+.home-hero-side {
+  max-width: 36ch;
+  padding-top: var(--space-5);
+  border-top: 3px solid var(--brand-primary);
+}
+
+.home-hero-side .btn {
+  margin-top: var(--space-6);
 }
 
 .home-hero-title {
-  font-size: var(--text-4xl);
+  font-size: clamp(var(--text-4xl), 6vw, 4.75rem);
   font-weight: var(--weight-extrabold);
-  letter-spacing: var(--tracking-display);
-  line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
   color: var(--text-primary);
-  margin: 0 0 var(--space-5);
-  max-width: 18ch;
+  margin: 0;
+  max-width: 14ch;
   text-wrap: balance;
 }
 
@@ -319,8 +299,30 @@
 
 /* How We Work (white) — three columns */
 .how-we-work {
-  padding: var(--space-16) 0;
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-16) 0 calc(var(--space-16) * 3);
   background-color: var(--bg-primary);
+}
+
+/* The first step's name, set huge and cropped by the section's bottom right edge, so the
+   section reads as having depth behind the three steps. Decorative only: hidden from
+   assistive tech, and the steps keep their own headings. */
+.how-we-work-ghost {
+  position: absolute;
+  right: -3vw;
+  bottom: -0.3em;
+  font-size: clamp(9rem, 24vw, 22rem);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--brand-tint);
+  pointer-events: none;
+  user-select: none;
+}
+
+.how-we-work .section-container {
+  position: relative;
 }
 
 .how-we-work h2 {
@@ -393,14 +395,13 @@
     padding: var(--space-8) 0;
   }
 
-  .home-hero-title {
-    font-size: var(--text-2xl);
+  .home-hero-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
   }
 
-  /* Stack to a single column and drop the framed logo: on a phone the statement should own
-     the full width, and a large mark would only crowd it. */
-  .home-hero-logo {
-    display: none;
+  .home-hero-title {
+    font-size: clamp(2.25rem, 10vw, var(--text-4xl));
   }
 
   .home-hero-description {
@@ -415,27 +416,49 @@
 }
 
 /* Offerings — Design / Build / Ship, framed as the customer's problem.
-   Anti-slop: type hierarchy and whitespace, no cards-with-borders, no accent bars. */
+   Layered planes: the cards sit over a two-tone band, the deep-green top meeting the canvas
+   below, and the middle card drops lower than its neighbors, so the three read as objects
+   resting in space instead of text on a flat band. */
 .offerings {
   padding: var(--space-16) 0;
-  background-color: var(--bg-secondary);
-  border-bottom: 1px solid var(--border-color);
+  background: linear-gradient(var(--surface-act) 0 58%, var(--bg-primary) 58% 100%);
+}
+
+.offerings .section-eyebrow {
+  color: var(--eyebrow-on-act);
 }
 
 .offerings h2 {
-  font-size: var(--text-2xl);
-  color: var(--text-primary);
+  font-size: clamp(var(--text-2xl), 4vw, var(--text-3xl));
+  color: var(--text-on-act);
   margin: 0 0 var(--space-12);
   max-width: 20ch;
 }
 
 .offering-list {
   list-style: none;
-  margin: 0 0 var(--space-10);
+  margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-12);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.offering {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-panel);
+  padding: var(--space-8);
+  box-shadow: var(--shadow-lg);
+}
+
+.offering:nth-child(2) {
+  margin-top: var(--space-16);
+}
+
+.offering:nth-child(3) {
+  margin-top: var(--space-8);
 }
 
 .offering-label {
@@ -481,17 +504,140 @@
   border-radius: var(--radius-control);
 }
 
+/* Before and after, as direct messages. The before side is a tumbled pile of the leader
+   asking for an update; the after side is one clear message that came without asking. */
+.dm-scene {
+  padding: var(--space-16) 0;
+  background-color: var(--bg-primary);
+}
+
+.dm-scene h2 {
+  font-size: clamp(var(--text-2xl), 4vw, var(--text-3xl));
+  color: var(--text-primary);
+  margin: 0 0 var(--space-12);
+  max-width: 18ch;
+}
+
+.dm-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-12);
+  align-items: start;
+}
+
+.dm-side {
+  margin: 0;
+}
+
+.dm-label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
+  margin: 0 0 var(--space-3);
+}
+
+.dm-pile {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-1) 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dm {
+  max-width: 78%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-panel);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  box-shadow: var(--shadow-md);
+  margin: 0 0 -0.375rem;
+}
+
+.dm-meta {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  opacity: 0.75;
+  margin-bottom: 0.125rem;
+}
+
+.dm--you {
+  align-self: flex-end;
+  background-color: var(--accent-warm-chip);
+  color: var(--brand-ink);
+  border-bottom-right-radius: 0.25rem;
+}
+
+.dm--lead {
+  align-self: flex-start;
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  border-bottom-left-radius: 0.25rem;
+}
+
+/* Each message lands a little askew, so the run of unanswered asks reads as a pile. */
+.dm-pile .dm:nth-child(1) { transform: rotate(-2deg); }
+.dm-pile .dm:nth-child(2) { transform: rotate(1.5deg) translateX(10px); }
+.dm-pile .dm:nth-child(3) { transform: rotate(-1deg) translateX(-14px); }
+.dm-pile .dm:nth-child(4) { transform: rotate(2.5deg); }
+.dm-pile .dm:nth-child(5) { transform: rotate(-3deg) translateX(-8px); }
+.dm-pile .dm:nth-child(6) { transform: rotate(1deg) translateX(-20px); }
+.dm-pile .dm:nth-child(7) { transform: rotate(-2deg) translateX(6px); }
+.dm-pile .dm:nth-child(8) { transform: rotate(3deg); }
+
+.dm--clear {
+  max-width: none;
+  margin: var(--space-12) 0 0;
+  padding: var(--space-5) var(--space-6);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
+  box-shadow: var(--shadow-lg);
+}
+
+.dm--clear strong {
+  font-weight: var(--weight-extrabold);
+}
+
+.dm-caption {
+  margin: var(--space-8) 0 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+  color: var(--text-secondary);
+  max-width: 32ch;
+}
+
+.dm-caption--after {
+  color: var(--brand-primary);
+  font-weight: var(--weight-semibold);
+}
+
 @media (max-width: 768px) {
-  /* Stacked, each bucket separated by a hairline divider and balanced space so the
-     three read as distinct blocks instead of one run of text. */
-  .offering-list {
-    grid-template-columns: 1fr;
-    gap: 0;
+  /* Stacked: the band shrinks to sit behind the heading and the first card's top, and the
+     stagger drops so the cards read in order. */
+  .offerings {
+    background: linear-gradient(var(--surface-act) 0 22%, var(--bg-primary) 22% 100%);
   }
 
-  .offering + .offering {
-    margin-top: var(--space-8);
-    padding-top: var(--space-8);
-    border-top: 1px solid var(--border-color);
+  .offering-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .offering:nth-child(n) {
+    margin-top: 0;
+  }
+
+  .dm-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dm--clear {
+    margin-top: 0;
+  }
+
+  .dm-scene {
+    padding: var(--space-12) 0;
   }
 }

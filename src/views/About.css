@@ -139,3 +139,92 @@
     padding: var(--space-12) 0;
   }
 }
+
+/* Who you'll work with: the portraits straddle the edge between a deep-green band and the
+   canvas below, so the people sit across two sections instead of inside one box. */
+.about-team-band {
+  background-color: var(--surface-act);
+  padding: var(--space-16) 0 calc(var(--space-16) + 7rem);
+}
+
+.about-team-band h2 {
+  font-size: clamp(var(--text-2xl), 4vw, var(--text-3xl));
+  color: var(--text-on-act);
+  margin: 0;
+}
+
+/* The 1px top padding keeps the faces' negative margin from collapsing through to the band. */
+.about-team-body {
+  background-color: var(--bg-primary);
+  padding: 1px 0 var(--space-16);
+}
+
+.team-faces {
+  list-style: none;
+  padding: 0;
+  margin: -7rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-8);
+  position: relative;
+}
+
+.team-face-link {
+  display: inline-block;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.team-photo {
+  display: block;
+  width: 180px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-pill);
+  border: 6px solid var(--bg-primary);
+  background-color: var(--accent-warm-chip);
+  box-shadow: var(--shadow-lg);
+}
+
+.team-name {
+  display: block;
+  margin-top: var(--space-4);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-extrabold);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--duration-fast) var(--ease-standard);
+}
+
+.team-face-link:hover .team-name {
+  text-decoration-color: currentColor;
+}
+
+.team-face-link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-color);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-control);
+}
+
+.team-role {
+  margin: var(--space-1) 0 0;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+  .about-team-band {
+    padding: var(--space-12) 0 calc(var(--space-12) + 5rem);
+  }
+
+  .team-faces {
+    margin-top: -5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .team-photo {
+    width: 140px;
+  }
+}
