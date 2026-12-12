@@ -21,7 +21,7 @@ import { DRIVE_PROFILES } from './team.generated.js'
 const partner = (slug, name, bio) => ({
   slug,
   name,
-  role: 'Partner',
+  role: 'Co-founder',
   aliases: [],
   elsewhere: [],
   bio,
