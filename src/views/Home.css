@@ -8,7 +8,6 @@
   padding: calc(var(--space-16) * 1.5) 0;
   text-align: left;
   background-color: var(--accent-warm-tint);
-  border-bottom: 1px solid var(--border-color);
 }
 
 /* Dark theme: a low-alpha olive tint over the deep-olive canvas lands on almost the same
@@ -35,7 +34,6 @@
 .home-hero-side {
   max-width: 36ch;
   padding-top: var(--space-5);
-  border-top: 3px solid var(--brand-primary);
 }
 
 .home-hero-title {
@@ -133,7 +131,6 @@
   align-self: flex-start;
   background-color: var(--surface-card);
   color: var(--text-primary);
-  border: 1px solid var(--border-default);
   border-bottom-left-radius: 0.25rem;
 }
 
@@ -341,6 +338,14 @@
 
 .outcome .dm--clear {
   margin: 0;
+  /* With no border, the clear message takes the pale chip fill so it stands apart from
+     its band; it's the one message on the page worth reading twice. */
+  background-color: var(--accent-warm-chip);
+  color: var(--brand-ink);
+}
+
+.outcome .dm--clear .dm-meta {
+  color: var(--brand-ink);
 }
 
 /* The closing door: the main action, the small free one, and when office hours run. */
