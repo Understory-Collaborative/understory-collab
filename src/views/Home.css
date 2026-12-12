@@ -137,15 +137,17 @@
   border-bottom-left-radius: 0.25rem;
 }
 
-/* Each message lands a little askew, so the run of unanswered asks reads as a pile. */
-.dm-pile .dm:nth-child(1) { transform: rotate(-2deg); }
-.dm-pile .dm:nth-child(2) { transform: rotate(1.5deg) translateX(10px); }
-.dm-pile .dm:nth-child(3) { transform: rotate(-1deg) translateX(-14px); }
-.dm-pile .dm:nth-child(4) { transform: rotate(2.5deg); }
-.dm-pile .dm:nth-child(5) { transform: rotate(-3deg) translateX(-8px); }
-.dm-pile .dm:nth-child(6) { transform: rotate(1deg) translateX(-20px); }
-.dm-pile .dm:nth-child(7) { transform: rotate(-2deg) translateX(6px); }
-.dm-pile .dm:nth-child(8) { transform: rotate(3deg); }
+/* Each message lands a little askew, so the run of unanswered asks reads as a pile. The
+   tilt uses the rotate and translate properties, leaving transform free for the arrival
+   animation. */
+.dm-pile .dm:nth-child(1) { rotate: -2deg; }
+.dm-pile .dm:nth-child(2) { rotate: 1.5deg; translate: 10px 0; }
+.dm-pile .dm:nth-child(3) { rotate: -1deg; translate: -14px 0; }
+.dm-pile .dm:nth-child(4) { rotate: 2.5deg; }
+.dm-pile .dm:nth-child(5) { rotate: -3deg; translate: -8px 0; }
+.dm-pile .dm:nth-child(6) { rotate: 1deg; translate: -20px 0; }
+.dm-pile .dm:nth-child(7) { rotate: -2deg; translate: 6px 0; }
+.dm-pile .dm:nth-child(8) { rotate: 3deg; }
 
 .dm--clear {
   max-width: none;

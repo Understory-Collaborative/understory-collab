@@ -136,3 +136,46 @@ import '../views/Home.css'
     </section>
   </div>
 </BaseLayout>
+
+<script>
+  // The DM pile arrives one message at a time when it comes into view, so the pressure
+  // builds the way it does in a real inbox, and the caption lands last. Without
+  // JavaScript, or for anyone who prefers reduced motion, the pile is simply there.
+  const pile = document.querySelector<HTMLElement>('.dm-pile')
+  const caption = document.querySelector<HTMLElement>('.dm-before .dm-caption')
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  if (pile && !reduceMotion && 'IntersectionObserver' in window && 'animate' in pile) {
+    const messages = [...pile.querySelectorAll<HTMLElement>('.dm')]
+    const pieces = caption ? [...messages, caption] : messages
+    const stepMs = 380
+
+    // Hide only once the page knows it can bring them back.
+    pieces.forEach((piece) => (piece.style.opacity = '0'))
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        observer.disconnect()
+        pieces.forEach((piece, index) => {
+          const isCaption = piece === caption
+          piece.style.opacity = ''
+          piece.animate(
+            [
+              { opacity: 0, transform: 'translateY(12px)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            {
+              duration: 300,
+              delay: index * stepMs + (isCaption ? 400 : 0),
+              easing: 'ease-out',
+              fill: 'backwards',
+            },
+          )
+        })
+      },
+      { threshold: 0.3 },
+    )
+    observer.observe(pile)
+  }
+</script>
