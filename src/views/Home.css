@@ -43,13 +43,13 @@
 }
 
 .home-hero-title {
-  font-size: clamp(var(--text-4xl), 6vw, 4.75rem);
+  font-size: clamp(var(--text-4xl), 5vw, 4rem);
   font-weight: var(--weight-extrabold);
   letter-spacing: -0.02em;
   line-height: 1.05;
   color: var(--text-primary);
   margin: 0;
-  max-width: 14ch;
+  max-width: 17ch;
   text-wrap: balance;
 }
 
@@ -618,4 +618,55 @@
   .dm-scene {
     padding: var(--space-12) 0;
   }
+}
+
+/* Hero buttons and the proof that sits beside them. */
+.home-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.home-hero-side .home-hero-actions .btn {
+  margin-top: 0;
+}
+
+.home-hero-proof {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text-secondary);
+}
+
+.home-hero-faces {
+  display: flex;
+  flex: 0 0 auto;
+}
+
+.home-hero-faces img {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--bg-primary);
+  background-color: var(--accent-warm-chip);
+  object-fit: cover;
+}
+
+.home-hero-faces img + img {
+  margin-left: -10px;
+}
+
+.office-hours-when {
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.cta-proof {
+  margin: var(--space-5) 0 0;
+  font-size: var(--text-sm);
+  opacity: 0.85;
 }

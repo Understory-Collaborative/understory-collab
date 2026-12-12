@@ -4,6 +4,7 @@
 // opens a dropdown with a grace period on leave, Escape and an outside click close it,
 // ArrowDown on the button opens it, and opening one closes the others.
 import treeMark from '../assets/noun-tree-with-leaves-6402273.svg'
+import { OFFICE_HOURS_REGISTER_URL } from '../data/officeHours'
 import './Navigation.css'
 
 // The menu is built around what a visitor came for: an answer, help with the work, or
@@ -112,6 +113,7 @@ const isActive = (to: string) => pathname === to || pathname.startsWith(`${to}/`
     </ul>
 
     <div class="nav-actions">
+      <a href={OFFICE_HOURS_REGISTER_URL} class="nav-cta">Free office hours</a>
       <button type="button" class="theme-toggle" aria-label="Switch theme">
         <!-- Both icons ship; CSS shows the one for the current theme, so the right icon is
              there on first paint. Light mode shows the moon, dark mode shows the sun. -->

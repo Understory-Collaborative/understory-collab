@@ -169,3 +169,18 @@
     text-align: center;
   }
 }
+
+/* Proof and the next step sit beside the form, so the reader knows who reads the note and
+   what happens after they send it. */
+.contact-proof,
+.contact-next {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  line-height: var(--leading-body);
+  margin: var(--space-4) 0 0;
+}
+
+.contact-proof {
+  padding-left: var(--space-4);
+  border-left: 3px solid var(--brand-primary);
+}

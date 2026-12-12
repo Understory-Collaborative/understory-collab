@@ -3,22 +3,38 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import seedIcon from '../assets/noun-seed-6474297.svg'
 import sproutIcon from '../assets/noun-sprout-7907397.svg'
 import treeStepIcon from '../assets/noun-tree-201654.svg'
+import { AUTHORS } from '../data/authors'
+import { OFFICE_HOURS_REGISTER_URL, OFFICE_HOURS_WHEN } from '../data/officeHours'
 import '../views/Home.css'
+
+// The hero's proof line is about webs, so it shows her portrait beside it.
+const proofAuthor = AUTHORS.find((author) => author.slug === 'webs' && !author.draft)
 ---
 <BaseLayout description="When a project is late, a team is stuck, or your tooling has gotten away from you, we've worked through it before. Start wherever you're stuck.">
   <div class="home">
     <section class="home-hero" aria-labelledby="hero-heading">
       <div class="home-hero-content">
-        <h1 id="hero-heading" class="home-hero-title">
-          Stuck isn't failing. Let's get it moving.
-        </h1>
+        <div>
+          <p class="section-eyebrow">For leaders whose software project is stuck</p>
+          <h1 id="hero-heading" class="home-hero-title">
+            <span class="hero-line">The date slipped again.</span>
+            <span class="hero-line">How many times has that happened?</span>
+          </h1>
+        </div>
         <div class="home-hero-side">
           <p class="home-hero-description">
-            Whether the project is late, the team is stuck, or the tooling has
-            gotten away from you, we've worked through it before. Start wherever
-            you are.
+            We're technical product managers. We get stuck software teams moving again.
           </p>
-          <a href="/contact" class="btn btn-primary">Start a conversation</a>
+          <div class="home-hero-actions">
+            <a href="/contact" class="btn btn-primary">Tell us what's going on</a>
+            <a href={OFFICE_HOURS_REGISTER_URL} class="btn btn-secondary">Free office hours</a>
+          </div>
+          <p class="home-hero-proof">
+            <span class="home-hero-faces" aria-hidden="true">
+              {proofAuthor?.photo && <img src={proofAuthor.photo} alt="" width="36" height="36" />}
+            </span>
+            <span>webs built a system for engineering and product to talk about how confident they were in a ship date.</span>
+          </p>
         </div>
       </div>
     </section>
@@ -59,8 +75,8 @@ import '../views/Home.css'
 
     <section class="dm-scene" aria-labelledby="dm-scene-heading">
       <div class="section-container">
-        <p class="section-eyebrow">When a project is stuck</p>
-        <h2 id="dm-scene-heading">Your DMs with the team, before and after.</h2>
+        <p class="section-eyebrow">When the date slips</p>
+        <h2 id="dm-scene-heading">How are you feeling about it?</h2>
         <div class="dm-pair">
           <figure class="dm-side">
             <figcaption class="dm-label">Before</figcaption>
@@ -114,7 +130,8 @@ import '../views/Home.css'
               Thirty minutes with someone who's seen just about everything, for
               the problem you can't take to your team or your boss.
             </p>
-            <a href="/office-hours" class="btn btn-primary">See office hours</a>
+            <p class="office-hours-when">{OFFICE_HOURS_WHEN}.</p>
+            <a href={OFFICE_HOURS_REGISTER_URL} class="btn btn-primary">Register for office hours</a>
           </aside>
         </div>
       </div>
@@ -185,7 +202,8 @@ import '../views/Home.css'
           Tell us what's going on in your own words, and we'll set up a
           conversation to work out the scope together.
         </p>
-        <a href="/contact" class="btn btn-primary btn-large">Start a conversation</a>
+        <a href="/contact" class="btn btn-primary btn-large">Tell us what's going on</a>
+        <p class="cta-proof">webs and Verena each have more than twenty years across education and technology.</p>
       </div>
     </section>
   </div>
