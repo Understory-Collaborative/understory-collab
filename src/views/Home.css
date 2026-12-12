@@ -262,42 +262,39 @@
   margin: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--space-12);
+  gap: var(--space-6);
 }
 
+/* Each step is a panel with its growth stage drawn huge behind the words, cropped by the
+   panel's edge: a seed, a sprout, then a tree. The art is a mask filled with a theme color,
+   so the dark line drawings read on both themes. */
 .work-step {
+  position: relative;
+  overflow: hidden;
+  min-height: 15rem;
+  padding: var(--space-8);
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-panel);
   text-align: left;
 }
 
-/* Warm pale-earth chip behind the Root/Rise/Flourish line icons — adds warmth and, since
-   the icons are dark line art, keeps them legible on the dark theme too. object-fit:contain
-   keeps each icon inside the circle instead of being clipped by it. */
-.work-icon {
-  box-sizing: border-box;
-  width: 88px;
-  height: 88px;
-  max-width: 100%;
-  padding: var(--space-5);
-  margin: 0 0 var(--space-5);
-  display: block;
-  object-fit: contain;
-  background-color: var(--accent-warm-chip);
-  border-radius: var(--radius-pill);
+.work-art {
+  position: absolute;
+  right: -12%;
+  bottom: -18%;
+  width: 75%;
+  aspect-ratio: 1;
+  background-color: var(--brand-primary);
+  opacity: 0.16;
+  -webkit-mask: var(--art) center / contain no-repeat;
+  mask: var(--art) center / contain no-repeat;
+  pointer-events: none;
 }
 
-/* Scale the mark by growth stage: a seed reads small, a sprout mid, the tree fills the chip.
-   Extra padding shrinks the contained art, which also pulls the fuller seed/sprout drawings
-   in off the circle's edge so they stop looking clipped. */
-.work-icon--seed {
-  padding: var(--space-6);
-}
-
-/* The sprout's leaves spread wide at the top of its art, where the circular chip is
-   narrowest, so it needs a little more inset than the seed plus a nudge downward into the
-   wider middle of the circle to stop the tips from clipping. */
-.work-icon--sprout {
-  padding: var(--space-6);
-  object-position: center 62%;
+.work-step h3,
+.work-step p {
+  position: relative;
 }
 
 .work-step h3 {
