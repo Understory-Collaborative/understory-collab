@@ -178,4 +178,28 @@ import '../views/Home.css'
     )
     observer.observe(pile)
   }
+
+  // The clear DM in the outcome arrives alone, a beat after its heading, the one message
+  // nobody had to ask for.
+  const clearMessage = document.querySelector<HTMLElement>('.outcome .dm--clear')
+
+  if (clearMessage && !reduceMotion && 'IntersectionObserver' in window && 'animate' in clearMessage) {
+    clearMessage.style.opacity = '0'
+    const clearObserver = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        clearObserver.disconnect()
+        clearMessage.style.opacity = ''
+        clearMessage.animate(
+          [
+            { opacity: 0, transform: 'translateY(24px) scale(0.97)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: 300, delay: 500, easing: 'ease-out', fill: 'backwards' },
+        )
+      },
+      { threshold: 0.5 },
+    )
+    clearObserver.observe(clearMessage)
+  }
 </script>
