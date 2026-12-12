@@ -218,7 +218,7 @@
   }
 }
 
-/* A member who hasn't OK'd a profile yet holds their place with a plain circle. */
+/* A member without a portrait yet shows their initial in a plain circle. */
 .team-photo--pending {
   display: grid;
   place-items: center;
@@ -227,13 +227,4 @@
   color: var(--brand-ink);
 }
 
-.team-bio {
-  margin: var(--space-2) 0 0;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-  line-height: var(--leading-body);
-}
 
-.team-face--pending .team-name {
-  color: var(--text-secondary);
-}

@@ -5,27 +5,6 @@ import '../views/About.css'
 
 // Published member profiles only; a draft stays off the About page until its person OKs it.
 const members = AUTHORS.filter((author) => !author.draft)
-// Members who haven't written a profile yet hold their spot with their first name and a short
-// bio drawn from what they said on Between the Seams, so the page never reads as if the
-// published profiles were the whole team. A partner drops off this list on their own once their
-// profile publishes. These bios wait on each partner's OK before the page goes live.
-const PARTNERS_WITHOUT_PROFILES = [
-  {
-    name: 'Al',
-    bio: 'Al has about 37 years in tech. Half of it was in sales and marketing for technical and consulting firms, and half was hands-on, as a DevOps engineer, data engineer, IT manager, and director. His recent work includes moving a data warehouse to the cloud and an AI rollout at a large healthcare organization.',
-  },
-  {
-    name: 'Jess',
-    bio: 'Jess led an audit team handling HIPAA-protected medical records for law firms, then spent 13 years in education technology owning integrations. She built a rostering integration that connected to more than 100 student information systems in one year, and she helped cut 8 products on 6 platforms down to 4 on 3.',
-  },
-  {
-    name: 'Danielle',
-    bio: 'Danielle is a service designer and design strategist. She looks at the whole structure of a problem or an organization to find where it can improve, and for clients going through change, she maps who does what, when, where, and how.',
-  },
-  { name: 'Louise' },
-]
-const publishedNames = new Set(members.map((member) => member.name.toLowerCase()))
-const pendingPartners = PARTNERS_WITHOUT_PROFILES.filter((partner) => !publishedNames.has(partner.name.toLowerCase()))
 
 ---
 <BaseLayout
@@ -83,21 +62,14 @@ const pendingPartners = PARTNERS_WITHOUT_PROFILES.filter((partner) => !published
             {members.map((member) => (
               <li class="team-face">
                 <a href={`/about/${member.slug}`} class="team-face-link">
-                  {member.photo && (
+                  {member.photo ? (
                     <img class="team-photo" src={member.photo} alt={member.photoAlt || ''} width="180" height="180" loading="lazy" />
+                  ) : (
+                    <span class="team-photo team-photo--pending" aria-hidden="true">{member.name.charAt(0)}</span>
                   )}
                   <span class="team-name">{member.name}</span>
                 </a>
                 {member.role && <p class="team-role">{member.role}</p>}
-              </li>
-            ))}
-            {pendingPartners.map((partner) => (
-              <li class="team-face team-face--pending">
-                <span class="team-photo team-photo--pending" aria-hidden="true">{partner.name.charAt(0)}</span>
-                <span class="team-name">{partner.name}</span>
-                {partner.bio
-                  ? <p class="team-bio">{partner.bio}</p>
-                  : <p class="team-role">Profile coming soon</p>}
               </li>
             ))}
           </ul>

@@ -16,9 +16,33 @@
 
 import { DRIVE_PROFILES } from './team.generated.js'
 
-// webs's profile moved to Drive on 2026-10-22, so none are left. A hand-entered profile
-// still works the same way; add it here when someone can't use the Doc.
-export const HAND_AUTHORS = []
+// Partners who haven't filled in a Drive profile yet. Their bios come from what they said on
+// Between the Seams. A Drive profile with the same slug replaces the entry here.
+const partner = (slug, name, bio) => ({
+  slug,
+  name,
+  role: 'Partner',
+  aliases: [],
+  elsewhere: [],
+  bio,
+  draft: false,
+})
+
+export const HAND_AUTHORS = [
+  partner('al', 'Al', [
+    'Al has about 37 years in tech. Half of it was in sales and marketing for technical and consulting firms, and half was hands-on, as a DevOps engineer, data engineer, IT manager, and director.',
+    'His recent work includes moving a data warehouse to the cloud and an AI rollout at a large healthcare organization.',
+  ]),
+  partner('jess', 'Jess', [
+    'Jess led an audit team handling HIPAA-protected medical records for law firms, then spent 13 years in education technology owning integrations: single sign-on, rostering, and connections into learning management systems.',
+    'She built a rostering integration that connected to more than 100 student information systems in one year, and she helped cut 8 products on 6 platforms down to 4 on 3.',
+  ]),
+  partner('danielle', 'Danielle', [
+    'Danielle is a service designer and design strategist. She looks at the whole structure of a problem or an organization to find where it can improve.',
+    'For clients going through change, she maps who does what, when, where, and how.',
+  ]),
+  partner('louise', 'Louise', []),
+]
 
 // Every profile, published before drafts so bylines find the live one. A draft that
 // would take a slug already live (someone redoing their page) previews at
