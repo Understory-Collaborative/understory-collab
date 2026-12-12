@@ -41,8 +41,8 @@
   margin-bottom: 0;
 }
 
-/* What we've fixed: a deep-green band. Each story leads with its result drawn as a picture,
-   so the eye lands on what changed before it reads how. Space alone separates the stories. */
+/* What we've fixed: a deep-green band. Each story leads with one thing, its result as a big
+   number, and the story sits beside it. Space alone separates the stories. */
 .about-results {
   padding: var(--space-16) 0;
   background-color: var(--surface-act);
@@ -71,14 +71,16 @@
 }
 
 .result-stat {
-  margin: var(--space-4) 0 0;
-  color: var(--text-on-act-muted);
+  margin: 0;
   font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
   line-height: var(--leading-snug);
+  color: var(--text-on-act);
 }
 
 .result-number {
   display: block;
+  margin-bottom: var(--space-2);
   font-family: var(--font-display);
   font-weight: 800;
   font-size: clamp(3.5rem, 8vw, 5.5rem);
@@ -86,82 +88,10 @@
   color: var(--eyebrow-on-act);
 }
 
-.result-story h3 {
-  font-size: clamp(var(--text-xl), 3vw, 2rem);
-  line-height: var(--leading-snug);
-  color: var(--text-on-act);
-  margin: 0 0 var(--space-3);
-}
-
-.result-story p {
+.result p {
   margin: 0;
   color: var(--text-on-act-muted);
   line-height: var(--leading-body);
-}
-
-/* Exam relaunch: how many exams ran at once, before and after. */
-.result-bars {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--space-2) var(--space-3);
-  align-items: center;
-}
-
-.result-bar-label {
-  font-size: var(--text-sm);
-  color: var(--text-on-act-muted);
-}
-
-.result-bar {
-  display: block;
-  height: 1.5rem;
-  width: var(--bar);
-  border-radius: var(--radius-pill);
-  background-color: var(--text-on-act-muted);
-  opacity: 0.45;
-}
-
-.result-bar--after {
-  background-color: var(--eyebrow-on-act);
-  opacity: 1;
-}
-
-/* Integrations: one dot for each customer system connected. */
-.result-dots {
-  display: grid;
-  grid-template-columns: repeat(20, 1fr);
-  gap: 5px;
-  max-width: 22rem;
-}
-
-.result-dot {
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background-color: var(--eyebrow-on-act);
-}
-
-/* Product line: eight products, then the four that stayed. */
-.result-products {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.result-product-row {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.result-product {
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 6px;
-  background-color: var(--text-on-act-muted);
-  opacity: 0.45;
-}
-
-.result-product--kept {
-  background-color: var(--eyebrow-on-act);
-  opacity: 1;
 }
 
 @media (max-width: 768px) {
@@ -171,7 +101,7 @@
 
   .result {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
+    gap: var(--space-3);
   }
 
   .result-list {
