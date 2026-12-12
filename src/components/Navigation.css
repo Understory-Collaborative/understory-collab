@@ -254,6 +254,7 @@
 /* Narrow screens: the links collapse behind the menu button and stack full width when
    opened. The full menu, with the office hours button, needs about 1200px, so anything narrower than 1240px gets the
    button, tablets included. */
+/* Keep this width in step with hoverMenus in Navigation.astro's script. */
 @media (max-width: 1240px) {
   .nav-container {
     flex-wrap: wrap;
