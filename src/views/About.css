@@ -228,3 +228,16 @@
     width: 140px;
   }
 }
+
+/* A member who hasn't OK'd a profile yet holds their place with a plain circle. */
+.team-photo--pending {
+  display: grid;
+  place-items: center;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--brand-ink);
+}
+
+.team-face--pending .team-name {
+  color: var(--text-secondary);
+}

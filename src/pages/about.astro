@@ -5,6 +5,10 @@ import '../views/About.css'
 
 // Published member profiles only; a draft stays off the About page until its person OKs it.
 const members = AUTHORS.filter((author) => !author.draft)
+// Understory has six members. Until each one OKs a profile, their spot shows as a placeholder,
+// so the page never reads as if the published profiles were the whole team.
+const TEAM_SIZE = 6
+const pendingCount = Math.max(0, TEAM_SIZE - members.length)
 
 const capabilities = [
   { name: 'DevOps', description: 'CI/CD pipelines, infrastructure as code, monitoring and observability' },
@@ -99,6 +103,13 @@ const industries = [
                   <span class="team-name">{member.name}</span>
                 </a>
                 {member.role && <p class="team-role">{member.role}</p>}
+              </li>
+            ))}
+            {Array.from({ length: pendingCount }, () => (
+              <li class="team-face team-face--pending">
+                <span class="team-photo team-photo--pending">Partner photo</span>
+                <span class="team-name">Partner name</span>
+                <p class="team-role">Once they OK their profile</p>
               </li>
             ))}
           </ul>

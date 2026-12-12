@@ -159,15 +159,6 @@ function Contact() {
                 Send a quick question or start a longer conversation. Either way,
                 we meet you where you are.
               </p>
-              <p className="contact-proof">
-                webs and Verena each have more than twenty years across education and
-                technology. webs built a system for engineering and product to talk about
-                how confident they were in a ship date.
-              </p>
-              <p className="contact-next">
-                After you send it, one of us reads it and emails you back. If it's a good
-                match, we set up a time to talk.
-              </p>
             </div>
 
             <form className="contact-form" onSubmit={handleSubmit} noValidate>
