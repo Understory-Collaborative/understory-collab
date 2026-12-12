@@ -405,7 +405,8 @@
 }
 
 .cause-link {
-  display: inline-block;
+  display: block;
+  width: fit-content;
   margin-top: var(--space-2);
   color: var(--eyebrow-on-act);
   font-weight: var(--weight-semibold);
