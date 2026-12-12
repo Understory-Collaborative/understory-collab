@@ -245,46 +245,44 @@
 
 /* How We Work (white) — three columns */
 .how-we-work {
-  padding: var(--space-16) 0;
+  padding: var(--space-16) 0 0;
   background-color: var(--bg-primary);
 }
 
 .how-we-work h2 {
   text-align: left;
-  font-size: var(--text-2xl);
+  font-size: clamp(var(--text-2xl), 4vw, var(--text-3xl));
   color: var(--text-primary);
-  margin: 0 0 var(--space-12);
+  margin: 0 0 var(--space-8);
 }
 
 .work-grid {
   list-style: none;
   padding: 0;
   margin: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--space-6);
 }
 
-/* Each step is a panel with its growth stage drawn huge behind the words, cropped by the
-   panel's edge: a seed, a sprout, then a tree. The art is a mask filled with a theme color,
-   so the dark line drawings read on both themes. */
+/* Each step is an edge-to-edge band with its growth stage drawn huge behind the words and
+   cropped by the band's edge: a seed, a sprout, then a tree. The art is a mask filled with a
+   theme color, so the dark line drawings read on both themes. The bands alternate tone so
+   they read as three stages without borders. */
 .work-step {
   position: relative;
   overflow: hidden;
-  min-height: 15rem;
-  padding: var(--space-8);
-  background-color: var(--surface-card);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-panel);
-  text-align: left;
+  padding: var(--space-16) 0;
+}
+
+.work-step:nth-child(odd) {
+  background-color: var(--bg-secondary);
 }
 
 .work-art {
   position: absolute;
-  right: -12%;
-  bottom: -18%;
-  width: 75%;
+  right: 4%;
+  top: 50%;
+  width: clamp(14rem, 32vw, 24rem);
   aspect-ratio: 1;
+  transform: translateY(-42%);
   background-color: var(--brand-primary);
   opacity: 0.16;
   -webkit-mask: var(--art) center / contain no-repeat;
@@ -292,18 +290,18 @@
   pointer-events: none;
 }
 
-.work-step h3,
-.work-step p {
+.work-step .section-container {
   position: relative;
 }
 
 .work-step h3 {
-  font-size: var(--text-xl);
+  font-size: clamp(var(--text-2xl), 5vw, var(--text-4xl));
   color: var(--brand-primary);
   margin: 0 0 var(--space-3);
 }
 
 .work-step p {
+  font-size: var(--text-lg);
   color: var(--text-secondary);
   line-height: var(--leading-body);
   margin: 0;
@@ -365,9 +363,21 @@
 
   .dm-scene,
   .causes,
-  .how-we-work,
   .outcome {
     padding: var(--space-12) 0;
+  }
+
+  .how-we-work {
+    padding-top: var(--space-12);
+  }
+
+  .work-step {
+    padding: var(--space-12) 0;
+  }
+
+  .work-art {
+    right: -14%;
+    width: 15rem;
   }
 
   .dm-before,
