@@ -182,11 +182,12 @@
   font-weight: var(--weight-semibold);
 }
 
-/* Why it happens: the three causes as cards resting over a two-tone band, staggered, each
-   with the proof that we've fixed it underneath. */
+/* Why it happens: one deep-green band with no boxes or rules. Each cause is set large on the
+   left, with the proof that we've fixed it on the right, and space alone separates them. */
 .causes {
   padding: var(--space-16) 0;
-  background: linear-gradient(var(--surface-act) 0 55%, var(--bg-primary) 55% 100%);
+  background-color: var(--surface-act);
+  color: var(--text-on-act);
 }
 
 .causes h2 {
@@ -201,46 +202,27 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-12);
+}
+
+.cause {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: var(--space-8);
   align-items: start;
 }
 
-.cause {
-  background-color: var(--surface-card);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-panel);
-  padding: var(--space-8);
-  box-shadow: var(--shadow-lg);
-}
-
-.cause:nth-child(2) {
-  margin-top: var(--space-16);
-}
-
-.cause:nth-child(3) {
-  margin-top: var(--space-8);
-}
-
 .cause h3 {
-  font-size: var(--text-lg);
+  font-size: clamp(var(--text-xl), 3vw, 2.25rem);
   line-height: var(--leading-snug);
-  color: var(--text-primary);
-  margin: 0 0 var(--space-5);
+  color: var(--text-on-act);
+  margin: 0;
 }
 
 .cause-proof {
   margin: 0;
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--border-color);
-  color: var(--text-secondary);
+  color: var(--text-on-act-muted);
   line-height: var(--leading-body);
-}
-
-/* A story waiting on its partner's OK shows as a visible placeholder in the preview. */
-.cause-proof--pending {
-  font-style: italic;
-  color: var(--accent-warm-text);
 }
 
 /* How We Work (white) — three columns */
@@ -392,24 +374,20 @@
     gap: var(--space-8);
   }
 
-  .causes {
-    background: linear-gradient(var(--surface-act) 0 18%, var(--bg-primary) 18% 100%);
+  .cause {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
   }
 
   .cause-list {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-6);
-  }
-
-  .cause:nth-child(n) {
-    margin-top: 0;
+    gap: 2.5rem;
   }
 }
 
 .cause-link {
   display: inline-block;
   margin-top: var(--space-2);
-  color: var(--brand-primary);
+  color: var(--eyebrow-on-act);
   font-weight: var(--weight-semibold);
   text-decoration: underline;
   text-underline-offset: 3px;
