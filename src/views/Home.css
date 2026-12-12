@@ -290,6 +290,12 @@
   pointer-events: none;
 }
 
+/* The seed drawing has its roots reaching up. Flipped, the roots grow down, which is what
+   Root should show. */
+.work-art--root {
+  transform: translateY(-42%) scaleY(-1);
+}
+
 .work-step .section-container {
   position: relative;
 }
