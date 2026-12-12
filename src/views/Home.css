@@ -5,7 +5,7 @@
 /* Home hero (grey band) — larger display headline than the shared .page-hero.
    Left-aligned within the 1200px content column, matching the sections below. */
 .home-hero {
-  padding: var(--space-16) 0;
+  padding: calc(var(--space-16) * 1.5) 0;
   text-align: left;
   background-color: var(--accent-warm-tint);
   border-bottom: 1px solid var(--border-color);
@@ -19,57 +19,33 @@
   background-color: #37490f;
 }
 
-/* Same wrapper geometry as .section-container so the hero text lines up exactly with the
-   section content below it (1200px column, gutter padding on the content itself). On wide
-   screens it becomes a two-column row: the statement on the left, the canopy mark on the
-   right, so the hero has a focal anchor instead of reading as text on a flat band. */
+/* Same wrapper geometry as .section-container so the hero lines up with the sections below.
+   Asymmetric on wide screens: the headline takes the wider left column and the supporting
+   line sits low in the narrow right column, so the empty space above it does the framing. */
 .home-hero-content {
   max-width: var(--layout-content-max);
   margin: 0 auto;
   padding: 0 var(--layout-gutter);
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-}
-
-.home-hero-text {
-  flex: 1 1 60%;
-  min-width: 0;
-}
-
-/* Framed brand logo — the hero focal. The UC badge sits in a matte frame (card surface,
-   hairline border, soft olive shadow) so it reads as a framed mark rather than a floating
-   icon. Hidden on narrow screens where the column stacks and the headline owns the width. */
-.home-hero-logo {
-  flex: 0 0 auto;
-  align-self: center;
-  width: clamp(180px, 26vw, 300px);
-  aspect-ratio: 1;
-  padding: var(--space-3);
   display: grid;
-  place-items: center;
-  background-color: var(--surface-card);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-md);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--space-12);
+  align-items: end;
 }
 
-.home-hero-logo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: var(--radius-pill);
+.home-hero-side {
+  max-width: 36ch;
+  padding-top: var(--space-5);
+  border-top: 3px solid var(--brand-primary);
 }
 
 .home-hero-title {
-  font-size: var(--text-4xl);
+  font-size: clamp(var(--text-4xl), 5vw, 4rem);
   font-weight: var(--weight-extrabold);
-  letter-spacing: var(--tracking-display);
-  line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
   color: var(--text-primary);
-  margin: 0 0 var(--space-5);
-  max-width: 18ch;
+  margin: 0;
+  max-width: 17ch;
   text-wrap: balance;
 }
 
@@ -98,400 +74,347 @@
   max-width: var(--layout-prose-max);
 }
 
-/* How Healthy Is Your Digital Forest? (white) */
-.forest-health {
+/* Buttons in the hero and the closing: one main action and one small free one. */
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+/* How it feels: a tumbled pile of the leader's DMs asking for an update, with the caption
+   beside it. The one clear DM that answers it comes later, as the outcome. */
+.dm-scene {
   padding: var(--space-16) 0;
   background-color: var(--bg-primary);
 }
 
-/* The assessment is an "act" block: same deep-green surface as the closing CTA, so the two
-   conversion moments mirror each other and green consistently means "invitation to act".
-   The panel spans the full content column so its right edge lines up with the office-hours
-   callout above it, balancing the two boxes down the right side; the copy inside stays at a
-   readable measure. */
-.forest-health-content {
-  max-width: none;
-  margin: 0;
-  text-align: left;
-  background-color: var(--surface-act);
-  border: 1px solid var(--surface-act);
-  border-radius: var(--radius-card);
-  padding: var(--space-8);
-}
-
-.forest-health-content > * {
-  max-width: var(--layout-prose-max);
-}
-
-.forest-health-content .section-eyebrow {
-  color: var(--eyebrow-on-act);
-}
-
-.forest-health-content h2 {
-  font-size: var(--text-3xl);
-  color: var(--text-on-act);
-  margin: 0 0 var(--space-6);
-}
-
-.forest-health-content p {
-  font-size: var(--text-md);
-  color: var(--text-on-act-muted);
-  line-height: var(--leading-body);
-  margin: 0 0 var(--space-6);
-}
-
-.forest-health-content .btn {
-  margin-top: var(--space-2);
-}
-
-/* What We Do (grey band) */
-.what-we-do {
-  padding: var(--space-16) 0;
-  background-color: var(--bg-secondary);
-}
-
-.what-we-do h2 {
-  text-align: left;
-  font-size: var(--text-2xl);
+.dm-scene h2 {
+  font-size: clamp(var(--text-2xl), 4vw, var(--text-3xl));
   color: var(--text-primary);
-  margin: 0 0 var(--space-4);
-}
-
-.what-we-do-intro {
-  text-align: left;
-  font-size: var(--text-md);
-  color: var(--text-secondary);
-  line-height: var(--leading-body);
-  max-width: var(--layout-prose-max);
   margin: 0 0 var(--space-12);
+  max-width: 18ch;
 }
 
-.service-grid {
+.dm-pile {
   list-style: none;
-  padding: 0;
   margin: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: var(--space-8);
+  padding: var(--space-2) var(--space-1) 0;
+  display: flex;
+  flex-direction: column;
 }
 
-.service-card {
-  background-color: var(--bg-primary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-card);
-  padding: var(--space-8);
+.dm {
+  max-width: 78%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-panel);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  box-shadow: var(--shadow-md);
+  margin: 0 0 -0.375rem;
 }
 
-.service-card h3 {
-  font-size: var(--text-xl);
-  color: var(--brand-primary);
-  margin: 0 0 var(--space-4);
-}
-
-.service-card p {
-  color: var(--text-secondary);
-  line-height: var(--leading-body);
-  margin: 0 0 var(--space-6);
-}
-
-.service-link {
-  color: var(--brand-primary);
+.dm-meta {
+  display: block;
+  font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
-  text-decoration: none;
+  opacity: 0.75;
+  margin-bottom: 0.125rem;
 }
 
-.service-link:hover {
-  text-decoration: underline;
+.dm--you {
+  align-self: flex-end;
+  background-color: var(--accent-warm-chip);
+  color: var(--brand-ink);
+  border-bottom-right-radius: 0.25rem;
 }
 
-.service-link:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-color);
-  outline-offset: var(--focus-ring-offset);
-  border-radius: var(--radius-control);
+.dm--lead {
+  align-self: flex-start;
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  border-bottom-left-radius: 0.25rem;
 }
 
-/* Positioning band (grey) — the one place on home that names the discipline and states
-   the wedge. Anti-slop: type hierarchy and whitespace only, no cards, no accent bars,
-   no CTA (it is identity, not a rung). */
-.positioning {
-  padding: var(--space-16) 0;
-  background-color: var(--bg-secondary);
+/* Each message lands a little askew, so the run of unanswered asks reads as a pile. The
+   tilt uses the rotate and translate properties, leaving transform free for the arrival
+   animation. */
+.dm-pile .dm:nth-child(1) { rotate: -2deg; }
+.dm-pile .dm:nth-child(2) { rotate: 1.5deg; translate: 10px 0; }
+.dm-pile .dm:nth-child(3) { rotate: -1deg; translate: -14px 0; }
+.dm-pile .dm:nth-child(4) { rotate: 2.5deg; }
+.dm-pile .dm:nth-child(5) { rotate: -3deg; translate: -8px 0; }
+.dm-pile .dm:nth-child(6) { rotate: 1deg; translate: -20px 0; }
+.dm-pile .dm:nth-child(7) { rotate: -2deg; translate: 6px 0; }
+.dm-pile .dm:nth-child(8) { rotate: 3deg; }
+
+.dm--clear {
+  max-width: none;
+  margin: var(--space-12) 0 0;
+  padding: var(--space-5) var(--space-6);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
+  box-shadow: var(--shadow-lg);
 }
 
-/* Two-column row: the positioning statement on the left, an office-hours callout on the
-   right, so the identity block also offers a low-commitment next step. */
-.positioning-layout {
+.dm--clear strong {
+  font-weight: var(--weight-extrabold);
+}
+
+.dm-caption {
+  margin: var(--space-8) 0 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+  color: var(--text-secondary);
+  max-width: 32ch;
+}
+
+.dm-before {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: var(--space-12);
+  align-items: end;
+}
+
+.dm-before .dm-caption {
+  margin: 0;
+  font-size: clamp(var(--text-lg), 2.4vw, var(--text-xl));
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+}
+
+/* Why it happens: one deep-green band with no boxes or rules. Each cause is set large on the
+   left, with the proof that we've fixed it on the right, and space alone separates them. */
+.causes {
+  padding: var(--space-16) 0;
+  background-color: var(--surface-act);
+  color: var(--text-on-act);
+}
+
+.causes h2 {
+  font-size: clamp(var(--text-2xl), 4vw, var(--text-3xl));
+  color: var(--text-on-act);
+  margin: 0 0 var(--space-12);
+  max-width: 22ch;
+}
+
+.cause-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-12);
+  counter-reset: cause;
+}
+
+/* A huge numeral in the light accent green leads each cause, so the three read as a count
+   of places it breaks, and the eye has something to land on besides white text. */
+.cause {
+  counter-increment: cause;
+  display: grid;
+  grid-template-columns: auto minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--space-8);
   align-items: start;
 }
 
-.positioning-content {
-  max-width: var(--layout-prose-max);
+.cause::before {
+  content: counter(cause);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(4rem, 9vw, 7rem);
+  line-height: 0.8;
+  color: var(--eyebrow-on-act);
+  min-width: 1.2ch;
+}
+
+.cause h3 {
+  font-size: clamp(var(--text-xl), 3vw, 2.25rem);
+  line-height: var(--leading-snug);
+  color: var(--text-on-act);
   margin: 0;
-  text-align: left;
 }
 
-/* Office-hours callout — a framed card so it reads as an aside beside the prose, not another
-   paragraph. Warm tint keeps it distinct from the deep-green "act" blocks below. */
-.office-hours-callout {
-  position: sticky;
-  top: var(--space-8);
-  /* Clip the botanical texture to the card's rounded corners. */
-  overflow: hidden;
-  background-color: var(--surface-card);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-card);
-  padding: var(--space-8);
-}
-
-/* Botanical texture along the bottom edge, behind the copy. The art sits only in the lower
-   band of the source image and the callout's text sits at the top, so they don't compete.
-   Low opacity keeps it a texture rather than a picture; tuned per theme so it reads on both
-   the cream (light) and deep-olive (dark) card. */
-.office-hours-callout::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: url('/Flowers.png') bottom center / 100% auto no-repeat;
-  opacity: 0.1;
-  pointer-events: none;
-}
-
-:root:not([data-theme='light']) .office-hours-callout::after {
-  opacity: 0.16;
-}
-
-/* Keep the eyebrow, heading, copy, and button above the texture. */
-.office-hours-callout > * {
-  position: relative;
-  z-index: 1;
-}
-
-.office-hours-callout h3 {
-  /* A step below --text-xl (28px) so the callout sits under the "Most help" h2 in the
-     hierarchy instead of competing with it. */
-  font-size: 1.5rem;
-  color: var(--text-primary);
-  margin: 0 0 var(--space-4);
-}
-
-.office-hours-callout p {
-  font-size: var(--text-md);
-  color: var(--text-secondary);
+.cause-proof {
+  margin: 0;
+  color: var(--text-on-act-muted);
   line-height: var(--leading-body);
-  margin: 0 0 var(--space-6);
-}
-
-.office-hours-callout .btn {
-  margin-top: var(--space-2);
-}
-
-@media (max-width: 768px) {
-  /* Stack the callout under the statement on narrow screens, and drop the sticky pin. */
-  .positioning-layout {
-    grid-template-columns: 1fr;
-    gap: var(--space-8);
-  }
-
-  .office-hours-callout {
-    position: static;
-  }
-}
-
-.positioning-content h2 {
-  font-size: var(--text-2xl);
-  color: var(--text-primary);
-  margin: 0 0 var(--space-6);
-}
-
-.positioning-content p {
-  font-size: var(--text-md);
-  color: var(--text-secondary);
-  line-height: var(--leading-body);
-  margin: 0 0 var(--space-5);
-}
-
-.positioning-content p:last-child {
-  margin-bottom: 0;
 }
 
 /* How We Work (white) — three columns */
 .how-we-work {
-  padding: var(--space-16) 0;
+  padding: var(--space-16) 0 0;
   background-color: var(--bg-primary);
 }
 
 .how-we-work h2 {
   text-align: left;
-  font-size: var(--text-2xl);
+  font-size: clamp(var(--text-2xl), 4vw, var(--text-3xl));
   color: var(--text-primary);
-  margin: 0 0 var(--space-12);
+  margin: 0 0 var(--space-8);
 }
 
 .work-grid {
   list-style: none;
   padding: 0;
   margin: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--space-12);
 }
 
+/* Each step is an edge-to-edge band with its growth stage drawn huge behind the words and
+   cropped by the band's edge: a seed, a sprout, then a tree. The art is a mask filled with a
+   theme color, so the dark line drawings read on both themes. The bands alternate tone so
+   they read as three stages without borders. */
 .work-step {
-  text-align: left;
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-16) 0;
 }
 
-/* Warm pale-earth chip behind the Root/Rise/Flourish line icons — adds warmth and, since
-   the icons are dark line art, keeps them legible on the dark theme too. object-fit:contain
-   keeps each icon inside the circle instead of being clipped by it. */
-.work-icon {
-  box-sizing: border-box;
-  width: 88px;
-  height: 88px;
-  max-width: 100%;
-  padding: var(--space-5);
-  margin: 0 0 var(--space-5);
-  display: block;
-  object-fit: contain;
-  background-color: var(--accent-warm-chip);
-  border-radius: var(--radius-pill);
+.work-step:nth-child(odd) {
+  background-color: var(--bg-secondary);
 }
 
-/* Scale the mark by growth stage: a seed reads small, a sprout mid, the tree fills the chip.
-   Extra padding shrinks the contained art, which also pulls the fuller seed/sprout drawings
-   in off the circle's edge so they stop looking clipped. */
-.work-icon--seed {
-  padding: var(--space-6);
+.work-art {
+  position: absolute;
+  right: 4%;
+  top: 50%;
+  width: clamp(14rem, 32vw, 24rem);
+  aspect-ratio: 1;
+  transform: translateY(-42%);
+  background-color: var(--brand-primary);
+  opacity: 0.16;
+  -webkit-mask: var(--art) center / contain no-repeat;
+  mask: var(--art) center / contain no-repeat;
+  pointer-events: none;
 }
 
-/* The sprout's leaves spread wide at the top of its art, where the circular chip is
-   narrowest, so it needs a little more inset than the seed plus a nudge downward into the
-   wider middle of the circle to stop the tips from clipping. */
-.work-icon--sprout {
-  padding: var(--space-6);
-  object-position: center 62%;
+/* The seed drawing has its roots reaching up. Flipped, the roots grow down, which is what
+   Root should show. */
+.work-art--root {
+  transform: translateY(-42%) scaleY(-1);
+}
+
+.work-step .section-container {
+  position: relative;
 }
 
 .work-step h3 {
-  font-size: var(--text-xl);
+  font-size: clamp(var(--text-2xl), 5vw, var(--text-4xl));
   color: var(--brand-primary);
   margin: 0 0 var(--space-3);
 }
 
 .work-step p {
+  font-size: var(--text-lg);
   color: var(--text-secondary);
   line-height: var(--leading-body);
   margin: 0;
   max-width: 40ch;
 }
 
-/* Responsive */
+/* The outcome: one clear DM, sent before anyone asked, under the line it proves. */
+.outcome {
+  padding: var(--space-16) 0;
+  background-color: var(--bg-secondary);
+}
+
+.outcome .section-container {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  gap: var(--space-12);
+  align-items: center;
+}
+
+.outcome h2 {
+  font-size: clamp(var(--text-2xl), 3.4vw, var(--text-3xl));
+  color: var(--brand-primary);
+  margin: 0;
+}
+
+.outcome .dm--clear {
+  margin: 0;
+}
+
+/* The closing door: the main action, the small free one, and when office hours run. */
+.cta-secondary {
+  border-color: var(--text-on-act);
+  color: var(--text-on-act);
+}
+
+.cta-secondary:hover {
+  background-color: var(--text-on-act);
+  color: var(--surface-act);
+}
+
+.cta-when {
+  margin-top: var(--space-5);
+  font-size: var(--text-sm);
+}
+
 @media (max-width: 768px) {
   .home-hero {
-    padding: var(--space-8) 0;
+    padding: var(--space-8) 0 var(--space-12);
+  }
+
+  .home-hero-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
   }
 
   .home-hero-title {
-    font-size: var(--text-2xl);
+    font-size: clamp(2.25rem, 10vw, var(--text-4xl));
   }
 
-  /* Stack to a single column and drop the framed logo: on a phone the statement should own
-     the full width, and a large mark would only crowd it. */
-  .home-hero-logo {
-    display: none;
-  }
-
-  .home-hero-description {
-    font-size: var(--text-lg);
-  }
-
-  .forest-health,
-  .what-we-do,
-  .how-we-work {
+  .dm-scene,
+  .causes,
+  .outcome {
     padding: var(--space-12) 0;
   }
+
+  .how-we-work {
+    padding-top: var(--space-12);
+  }
+
+  .work-step {
+    padding: var(--space-12) 0;
+  }
+
+  .work-art {
+    right: -14%;
+    width: 15rem;
+  }
+
+  .dm-before,
+  .outcome .section-container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  .cause {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .cause::before {
+    font-size: 4.5rem;
+  }
+
+  .cause-list {
+    gap: 2.5rem;
+  }
 }
 
-/* Offerings — Design / Build / Ship, framed as the customer's problem.
-   Anti-slop: type hierarchy and whitespace, no cards-with-borders, no accent bars. */
-.offerings {
-  padding: var(--space-16) 0;
-  background-color: var(--bg-secondary);
-  border-bottom: 1px solid var(--border-color);
-}
-
-.offerings h2 {
-  font-size: var(--text-2xl);
-  color: var(--text-primary);
-  margin: 0 0 var(--space-12);
-  max-width: 20ch;
-}
-
-.offering-list {
-  list-style: none;
-  margin: 0 0 var(--space-10);
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-12);
-}
-
-.offering-label {
-  font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
-  color: var(--text-primary);
-  margin: 0 0 var(--space-4);
-}
-
-.offering-problem {
-  font-size: var(--text-md);
-  color: var(--text-secondary);
-  line-height: var(--leading-body);
-  margin: 0 0 var(--space-5);
-  max-width: 34ch;
-}
-
-/* Reads as a link at a glance: persistent underline plus a nudging arrow, so the
-   click affordance never depends on color or hover alone. */
-.offering-link {
-  display: inline-flex;
-  align-items: center;
-  color: var(--brand-primary);
+.cause-link {
+  display: inline-block;
+  margin-top: var(--space-2);
+  color: var(--eyebrow-on-act);
   font-weight: var(--weight-semibold);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.offering-link::after {
-  content: '\2192';
-  margin-left: var(--space-2);
-  color: var(--accent-warm-text);
-  transition: transform var(--duration-fast, 0.15s) ease;
-}
-
-.offering-link:hover::after {
-  transform: translateX(3px);
-}
-
-.offering-link:focus-visible {
+.cause-link:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-color);
   outline-offset: var(--focus-ring-offset);
   border-radius: var(--radius-control);
-}
-
-@media (max-width: 768px) {
-  /* Stacked, each bucket separated by a hairline divider and balanced space so the
-     three read as distinct blocks instead of one run of text. */
-  .offering-list {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .offering + .offering {
-    margin-top: var(--space-8);
-    padding-top: var(--space-8);
-    border-top: 1px solid var(--border-color);
-  }
 }

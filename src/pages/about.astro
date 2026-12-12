@@ -1,6 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
+import { AUTHORS } from '../data/authors'
 import '../views/About.css'
+
+// Published member profiles only; a draft stays off the About page until its person OKs it.
+const members = AUTHORS.filter((author) => !author.draft)
+// Understory has six members. Until each one OKs a profile, their spot shows as a placeholder,
+// so the page never reads as if the published profiles were the whole team.
+const TEAM_SIZE = 6
+const pendingCount = Math.max(0, TEAM_SIZE - members.length)
 
 const capabilities = [
   { name: 'DevOps', description: 'CI/CD pipelines, infrastructure as code, monitoring and observability' },
@@ -72,6 +80,39 @@ const industries = [
             legal services, and beyond. When your project is behind or your team is stuck, we
             come in, get it moving, and step back once your team can run it without us.
           </p>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="about-team" aria-labelledby="team-heading">
+      <div class="about-team-band">
+        <div class="section-container">
+          <h2 id="team-heading">Who you'll work with</h2>
+        </div>
+      </div>
+      <div class="about-team-body">
+        <div class="section-container">
+          <ul class="team-faces" role="list">
+            {members.map((member) => (
+              <li class="team-face">
+                <a href={`/about/${member.slug}`} class="team-face-link">
+                  {member.photo && (
+                    <img class="team-photo" src={member.photo} alt={member.photoAlt || ''} width="180" height="180" loading="lazy" />
+                  )}
+                  <span class="team-name">{member.name}</span>
+                </a>
+                {member.role && <p class="team-role">{member.role}</p>}
+              </li>
+            ))}
+            {Array.from({ length: pendingCount }, () => (
+              <li class="team-face team-face--pending">
+                <span class="team-photo team-photo--pending">Partner photo</span>
+                <span class="team-name">Partner name</span>
+                <p class="team-role">Once they OK their profile</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

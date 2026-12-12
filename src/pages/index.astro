@@ -3,159 +3,206 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import seedIcon from '../assets/noun-seed-6474297.svg'
 import sproutIcon from '../assets/noun-sprout-7907397.svg'
 import treeStepIcon from '../assets/noun-tree-201654.svg'
-import ucLogo from '../assets/UC_Logo.png'
+import { OFFICE_HOURS_REGISTER_URL, OFFICE_HOURS_WHEN } from '../data/officeHours'
 import '../views/Home.css'
 ---
-<BaseLayout description="When a project is late, a team is stuck, or your tooling has gotten away from you, we've worked through it before. Start wherever you're stuck.">
+<BaseLayout description="The date slipped again, and nobody can say why. We're technical product managers. We get stuck software teams moving again.">
+  {/* The page tells one story, for a leader whose software project is stuck: the problem,
+     how it feels, why it happens, why us, the plan, the outcome, and the door. Each section
+     should hand the reader to the next one. */}
   <div class="home">
     <section class="home-hero" aria-labelledby="hero-heading">
       <div class="home-hero-content">
-        <div class="home-hero-text">
-          <h1 id="hero-heading" class="home-hero-title">
-            Stuck isn't failing. Let's get it moving.
-          </h1>
+        <h1 id="hero-heading" class="home-hero-title">
+          <span class="hero-line">The date slipped again.</span>
+          <span class="hero-line">How many times has that happened?</span>
+        </h1>
+        <div class="home-hero-side">
           <p class="home-hero-description">
-            Whether the project is late, the team is stuck, or the tooling has
-            gotten away from you, we've worked through it before. Start wherever
-            you are.
+            We're technical product managers. We get stuck software teams moving again.
           </p>
-        </div>
-        <div class="home-hero-logo">
-          <img src={ucLogo.src} alt="Understory Collaborative" />
-        </div>
-      </div>
-    </section>
-
-    <section class="offerings" aria-labelledby="offerings-heading">
-      <div class="section-container">
-        <p class="section-eyebrow">What we do</p>
-        <h2 id="offerings-heading">Where are you stuck?</h2>
-        <ul class="offering-list" role="list">
-          <li class="offering">
-            <h3 class="offering-label">Design</h3>
-            <p class="offering-problem">
-              The scope keeps shifting, and I can't say what the first iteration
-              even is.
-            </p>
-            <a href="/offers/design" class="offering-link">How Design works</a>
-          </li>
-          <li class="offering">
-            <h3 class="offering-label">Build</h3>
-            <p class="offering-problem">
-              My team keeps missing, and I need to know if it can be turned
-              around.
-            </p>
-            <a href="/offers/build" class="offering-link">How Build works</a>
-          </li>
-          <li class="offering">
-            <h3 class="offering-label">Ship</h3>
-            <p class="offering-problem">
-              We could be shipping more frequently and too much is still done
-              by hand.
-            </p>
-            <a href="/offers/ship" class="offering-link">How Ship works</a>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="positioning" aria-labelledby="positioning-heading">
-      <div class="section-container">
-        <div class="positioning-layout">
-          <div class="positioning-content">
-            <h2 id="positioning-heading">Most help is only half the job</h2>
-            <p>
-              You've probably hired both halves of this job before. One shop builds
-              exactly what you spec and never asks whether it's the right thing to build.
-              One advisor arrives with a deck full of opinions and has never opened your
-              codebase. Neither leaves you better off than when they showed up.
-            </p>
-            <p>
-              We do both halves, and then we leave. That's technical product management.
-              We help you decide what to build and in what order, we sit with the team
-              that builds it, and we go once your team can run it without us.
-            </p>
+          <div class="home-actions">
+            <a href="/contact" class="btn btn-primary">Tell us what's going on</a>
+            <a href={OFFICE_HOURS_REGISTER_URL} class="btn btn-secondary">Free office hours</a>
           </div>
-          <aside class="office-hours-callout" aria-labelledby="office-hours-callout-heading">
-            <p class="section-eyebrow">Office hours</p>
-            <h3 id="office-hours-callout-heading">Do you have a specific question?</h3>
-            <p>
-              Thirty minutes with someone who's seen just about everything, for
-              the problem you can't take to your team or your boss.
-            </p>
-            <a href="/office-hours" class="btn btn-primary">See office hours</a>
-          </aside>
         </div>
       </div>
     </section>
 
-    <section class="forest-health" aria-labelledby="forest-health-heading">
+    <section class="dm-scene" aria-labelledby="dm-scene-heading">
       <div class="section-container">
-        <div class="forest-health-content">
-          <p class="section-eyebrow">Free self-assessment</p>
-          <h2 id="forest-health-heading">How Healthy Is Your Digital Forest?</h2>
-          <p>
-            Technical debt builds quietly, complexity grows, and a crisis can
-            arrive without warning. Knowing where your systems actually stand
-            is the first step toward changing it.
-          </p>
-          <p>
-            Our free assessment shows where your team is struggling, whether
-            one system is on fire or the whole canopy has become a firestorm,
-            and points to where we can help.
-          </p>
-          <a href="/assessment" class="btn btn-primary">Take the assessment</a>
+        <h2 id="dm-scene-heading">How are you feeling about it?</h2>
+        <div class="dm-before">
+            <ol class="dm-pile" role="list" aria-label="Direct messages before working with us">
+              <li class="dm dm--you"><span class="dm-meta">You, Oct 28</span>Customer call tomorrow. Still Nov 14 for the portal?</li>
+              <li class="dm dm--lead"><span class="dm-meta">Eng lead, Oct 28</span>Yep, on track 👍</li>
+              <li class="dm dm--you"><span class="dm-meta">You, Nov 4</span>Saw the demo moved. Does that change Nov 14?</li>
+              <li class="dm dm--lead"><span class="dm-meta">Eng lead, Nov 4</span>Shouldn't! Checking with the team</li>
+              <li class="dm dm--you"><span class="dm-meta">You, Nov 7</span>Sales wants to announce it Monday. Can I tell them Nov 14?</li>
+              <li class="dm dm--you"><span class="dm-meta">You, Nov 7</span>?</li>
+              <li class="dm dm--you"><span class="dm-meta">You, Nov 10</span>Announcement's in an hour. Yes or no?</li>
+              <li class="dm dm--lead"><span class="dm-meta">Eng lead, Nov 10</span>Looks like it'll slip. Will know more next week</li>
+            </ol>
+          <p class="dm-caption">You want to grab the team by the shoulders and shake a real date out of them.</p>
         </div>
+      </div>
+    </section>
+
+    <section class="causes" aria-labelledby="causes-heading">
+      <div class="section-container">
+        <h2 id="causes-heading">In our experience, it usually breaks in one of three places.</h2>
+        <ol class="cause-list" role="list">
+          <li class="cause">
+            <h3>The team is afraid to report what's wrong.</h3>
+            <p class="cause-proof">
+              We coached a leader to tell his people he'd heard their feedback, and what he
+              was doing about it. Soon they were bringing problems to him first.
+              <a href="/blog/two-reasons-green" class="cause-link">Read how we tell which</a>
+            </p>
+          </li>
+          <li class="cause">
+            <h3>The team doesn't have the words for things like invisible work.</h3>
+            <p class="cause-proof">
+              A product owner couldn't put her read on a project into words, so we gave her a
+              confidence score to talk through. The project shipped on time, without the date
+              shifting again.
+              <a href="/blog/two-reasons-green" class="cause-link">Read how we tell which</a>
+            </p>
+          </li>
+          <li class="cause">
+            <h3>Somewhere in the handoffs, the information turns into a game of telephone.</h3>
+            <p class="cause-proof">
+              We ask who owns the problem. If you get a name, the problem is inside a team. If
+              you get a meeting, it's in a handoff.
+              <a href="/podcast/where-projects-break-down" class="cause-link">Hear the episode</a>
+            </p>
+          </li>
+        </ol>
       </div>
     </section>
 
     <section class="how-we-work" aria-labelledby="how-we-work-heading">
       <div class="section-container">
         <h2 id="how-we-work-heading">How we work</h2>
-        <ul class="work-grid" role="list">
-          <li class="work-step">
-            <img class="work-icon work-icon--seed" src={seedIcon.src} alt="" aria-hidden="true" />
+      </div>
+      <ol class="work-grid" role="list">
+        <li class="work-step">
+          <span class="work-art work-art--root" aria-hidden="true" style={`--art: url(${seedIcon.src})`}></span>
+          <div class="section-container">
             <h3>Root</h3>
-            <p>
-              We begin by understanding your foundation. Through deep
-              discovery, we uncover the challenges, opportunities, and goals
-              that lie beneath the surface. This grounding ensures everything
-              we build has strong roots.
-            </p>
-          </li>
-          <li class="work-step">
-            <img class="work-icon work-icon--sprout" src={sproutIcon.src} alt="" aria-hidden="true" />
+            <p>We get into the work: your team, timelines, backlog, documentation, and what you're actually trying to build.</p>
+          </div>
+        </li>
+        <li class="work-step">
+          <span class="work-art" aria-hidden="true" style={`--art: url(${sproutIcon.src})`}></span>
+          <div class="section-container">
             <h3>Rise</h3>
-            <p>
-              With a solid foundation, we begin building. Through
-              collaborative development and iterative refinement, your
-              solution takes shape. We work alongside your team, growing
-              together toward the outcome you defined.
-            </p>
-          </li>
-          <li class="work-step">
-            <img class="work-icon" src={treeStepIcon.src} alt="" aria-hidden="true" />
+            <p>We find which of the three it is, and we fix it with your team.</p>
+          </div>
+        </li>
+        <li class="work-step">
+          <span class="work-art" aria-hidden="true" style={`--art: url(${treeStepIcon.src})`}></span>
+          <div class="section-container">
             <h3>Flourish</h3>
-            <p>
-              We deliver solutions built to thrive. Beyond launch, we make sure
-              your team can maintain and evolve what we've built together. We
-              measure our work by whether your team can carry it forward without
-              us.
-            </p>
-          </li>
-        </ul>
+            <p>We go once your team can run it without us.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="outcome" aria-labelledby="outcome-heading">
+      <div class="section-container">
+        <h2 id="outcome-heading">Then the team gives you a date they believe.</h2>
+        <p class="dm dm--lead dm--clear">
+          <span class="dm-meta">Eng lead, Jan 5, before you asked</span>
+          Portal is on track for <strong>Jan 23</strong>, and we're at <strong>85%</strong>
+          confidence. We took 15 off for dependencies, because we need payments access from
+          the platform team by Jan 9. If that slips, we ship without saved cards and add them
+          Feb 6.
+        </p>
       </div>
     </section>
 
     <section class="cta-section" aria-labelledby="cta-heading">
       <div class="section-container">
-        <h2 id="cta-heading">Not sure which of these is you?</h2>
+        <h2 id="cta-heading">Tell us what's going on.</h2>
         <p>
-          Tell us what's going on in your own words, and we'll set up a
-          conversation to work out the scope together.
+          Send a note in your own words. One of us reads it and emails you back, and if
+          it's a good match, we set up a time to talk.
         </p>
-        <a href="/contact" class="btn btn-primary btn-large">Start a conversation</a>
+        <div class="home-actions">
+          <a href="/contact" class="btn btn-primary btn-large">Tell us what's going on</a>
+          <a href={OFFICE_HOURS_REGISTER_URL} class="btn btn-secondary btn-large cta-secondary">Free office hours</a>
+        </div>
+        <p class="cta-when">Office hours are {OFFICE_HOURS_WHEN.charAt(0).toLowerCase() + OFFICE_HOURS_WHEN.slice(1)}.</p>
       </div>
     </section>
   </div>
 </BaseLayout>
+
+<script>
+  // The DM pile arrives one message at a time when it comes into view, so the pressure
+  // builds the way it does in a real inbox, and the caption lands last. Without
+  // JavaScript, or for anyone who prefers reduced motion, the pile is simply there.
+  const pile = document.querySelector<HTMLElement>('.dm-pile')
+  const caption = document.querySelector<HTMLElement>('.dm-before .dm-caption')
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  if (pile && !reduceMotion && 'IntersectionObserver' in window && 'animate' in pile) {
+    const messages = [...pile.querySelectorAll<HTMLElement>('.dm')]
+    const pieces = caption ? [...messages, caption] : messages
+    const stepMs = 380
+
+    // Hide only once the page knows it can bring them back.
+    pieces.forEach((piece) => (piece.style.opacity = '0'))
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        observer.disconnect()
+        pieces.forEach((piece, index) => {
+          const isCaption = piece === caption
+          piece.style.opacity = ''
+          piece.animate(
+            [
+              { opacity: 0, transform: 'translateY(12px)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            {
+              duration: 300,
+              delay: index * stepMs + (isCaption ? 400 : 0),
+              easing: 'ease-out',
+              fill: 'backwards',
+            },
+          )
+        })
+      },
+      { threshold: 0.3 },
+    )
+    observer.observe(pile)
+  }
+
+  // The clear DM in the outcome arrives alone, a beat after its heading, the one message
+  // nobody had to ask for.
+  const clearMessage = document.querySelector<HTMLElement>('.outcome .dm--clear')
+
+  if (clearMessage && !reduceMotion && 'IntersectionObserver' in window && 'animate' in clearMessage) {
+    clearMessage.style.opacity = '0'
+    const clearObserver = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        clearObserver.disconnect()
+        clearMessage.style.opacity = ''
+        clearMessage.animate(
+          [
+            { opacity: 0, transform: 'translateY(24px) scale(0.97)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: 300, delay: 500, easing: 'ease-out', fill: 'backwards' },
+        )
+      },
+      { threshold: 0.5 },
+    )
+    clearObserver.observe(clearMessage)
+  }
+</script>
