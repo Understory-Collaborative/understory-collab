@@ -205,13 +205,27 @@
   padding: 0;
   display: grid;
   gap: var(--space-12);
+  counter-reset: cause;
 }
 
+/* A huge numeral in the light accent green leads each cause, so the three read as a count
+   of places it breaks, and the eye has something to land on besides white text. */
 .cause {
+  counter-increment: cause;
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-columns: auto minmax(0, 7fr) minmax(0, 5fr);
   gap: var(--space-8);
   align-items: start;
+}
+
+.cause::before {
+  content: counter(cause);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(4rem, 9vw, 7rem);
+  line-height: 0.8;
+  color: var(--eyebrow-on-act);
+  min-width: 1.2ch;
 }
 
 .cause h3 {
@@ -379,6 +393,10 @@
   .cause {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
+  }
+
+  .cause::before {
+    font-size: 4.5rem;
   }
 
   .cause-list {
