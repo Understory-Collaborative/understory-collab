@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import { AUTHORS } from '../data/authors'
+import LucideIcon from '../components/LucideIcon.astro'
 import '../views/About.css'
 
 // Published member profiles only; a draft stays off the About page until its person OKs it.
@@ -25,28 +26,69 @@ const members = AUTHORS.filter((author) => !author.draft)
       </div>
     </section>
 
-    <section class="about-intro" aria-labelledby="who-we-are-heading">
+    <section class="about-pain" aria-labelledby="pain-heading">
       <div class="section-container">
-        <h2 id="who-we-are-heading">Who we are</h2>
-        <div class="about-intro-copy">
-          <p>
-            Your engineers speak one language, and the rest of your leadership speaks another.
-            We sit between them and translate.
-          </p>
-          <p>
-            We read the backlog and the technical documentation, we sit in your team's
-            reviews, and we ask the questions you'd ask if you knew which ones to ask. Then we
-            tell you, in plain words, when it'll ship and why.
-          </p>
-          <p>
-            We've spent decades on both sides of that conversation, across healthcare,
-            transportation, legal services, and beyond. When your project is behind, we get it
-            moving, and we step back once your team can run it without us.
-          </p>
-        </div>
+        <h2 id="pain-heading">You've stopped believing the date.</h2>
+        <p class="about-lede">
+          Every status report says green. You ask when it'll ship, and you get a shrug, a new
+          date, or a meeting about the date. You can feel the project slipping, and nobody can
+          tell you why.
+        </p>
       </div>
     </section>
 
+    <section class="about-after" aria-labelledby="after-heading">
+      <div class="section-container">
+        <h2 id="after-heading">After we've worked together</h2>
+        <p class="about-lede">
+          You ask when it'll ship, and you get a date and a number: Jan 23, at 85% confidence,
+          with the 15 points it lost and what would win them back. Your engineers bring you a
+          problem the day they see it. Your team runs that same conversation after we've gone,
+          because we taught them how.
+        </p>
+      </div>
+    </section>
+
+    <section class="about-how" aria-labelledby="how-heading">
+      <div class="section-container">
+        <h2 id="how-heading">How we get you there</h2>
+        <ul class="how-list" role="list">
+          <li class="how-step">
+            <span class="how-icon"><LucideIcon name="users" size={32} /></span>
+            <h3>We ask who owns the problem.</h3>
+            <p>
+              If you get a name, the problem lives inside one team. If you get a meeting, it's
+              lost in a handoff, and that's where we start.
+            </p>
+          </li>
+          <li class="how-step">
+            <span class="how-icon"><LucideIcon name="gauge" size={32} /></span>
+            <h3>We score confidence instead of arguing about colors.</h3>
+            <p>
+              Every date starts at 100. We take points off for scope, unknowns, requirements,
+              dependencies, and team capacity, so everyone can see why it's 85 and what would
+              bring it back up.
+            </p>
+          </li>
+          <li class="how-step">
+            <span class="how-icon"><LucideIcon name="layers" size={32} /></span>
+            <h3>We check the support before we blame a person.</h3>
+            <p>
+              When someone keeps falling behind, we look first at whether they had the
+              guidance, the infrastructure, and the time to pair with someone.
+            </p>
+          </li>
+          <li class="how-step">
+            <span class="how-icon"><LucideIcon name="graduation-cap" size={32} /></span>
+            <h3>We teach your team to do it without us.</h3>
+            <p>
+              Each of these stays with your people, so the next project starts where this one
+              left off.
+            </p>
+          </li>
+        </ul>
+      </div>
+    </section>
 
     <section class="about-team" aria-labelledby="team-heading">
       <div class="about-team-band">
@@ -115,11 +157,10 @@ const members = AUTHORS.filter((author) => !author.draft)
         <h2 id="research-heading">The research behind how we work</h2>
         <div class="about-intro-copy">
           <p>
-            One of our co-founders, <a href="/about/webs">dr. webs</a>, holds a PhD from UNLV,
-            where she studied how cross-functional software teams work together. When a project keeps
-            slipping, we look where that research and our own projects point:
-            a team that's afraid to report what's wrong, a team without the words for
-            invisible work, or information that gets lost in the handoffs.
+            None of this is one consultant's instinct. One of our co-founders, <a href="/about/webs">dr. webs</a>,
+            holds a PhD from UNLV, where she ran a mixed-methods study of how software teams
+            solve problems together. Each step above is a repeatable process, and each one has
+            research and reasoning behind it.
           </p>
           <p>
             We talk these problems through in public on our podcast, Between the Seams, so you

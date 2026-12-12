@@ -41,6 +41,96 @@
   margin-bottom: 0;
 }
 
+/* The pain, the after, and the how: three bands that tell the story in that order, with
+   space between them and no boxes. */
+.about-pain,
+.about-after,
+.about-how {
+  padding: var(--space-16) 0;
+}
+
+.about-pain {
+  background-color: var(--bg-primary);
+}
+
+.about-after {
+  background-color: var(--surface-act);
+  color: var(--text-on-act);
+}
+
+.about-how {
+  background-color: var(--bg-secondary);
+}
+
+.about-pain h2,
+.about-after h2,
+.about-how h2 {
+  font-size: clamp(var(--text-2xl), 4vw, var(--text-3xl));
+  margin: 0 0 var(--space-6);
+}
+
+.about-pain h2,
+.about-how h2 {
+  color: var(--text-primary);
+}
+
+.about-after h2 {
+  color: var(--eyebrow-on-act);
+}
+
+.about-lede {
+  max-width: var(--layout-prose-max);
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-body);
+  color: var(--text-secondary);
+}
+
+.about-after .about-lede {
+  color: var(--text-on-act);
+}
+
+.how-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-12) var(--space-8);
+}
+
+.how-icon {
+  display: inline-flex;
+  margin-bottom: var(--space-3);
+  color: var(--accent-color);
+}
+
+.how-step h3 {
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+  color: var(--text-primary);
+  margin: 0 0 var(--space-2);
+}
+
+.how-step p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: var(--leading-body);
+}
+
+@media (max-width: 768px) {
+  .about-pain,
+  .about-after,
+  .about-how {
+    padding: var(--space-12) 0;
+  }
+
+  .how-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+}
+
 /* What we've fixed: a deep-green band. Each story leads with one thing, its result as a big
    number, and the story sits beside it. Space alone separates the stories. */
 .about-results {
