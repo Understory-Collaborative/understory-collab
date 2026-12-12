@@ -303,9 +303,20 @@
   position: relative;
 }
 
-.work-step h3 {
-  font-size: clamp(var(--text-2xl), 5vw, var(--text-4xl));
+.work-step .work-stage {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--brand-primary);
+  margin: 0 0 var(--space-2);
+}
+
+.work-step h3 {
+  font-size: clamp(var(--text-xl), 4vw, var(--text-3xl));
+  line-height: var(--leading-snug);
+  max-width: 24ch;
+  color: var(--text-primary);
   margin: 0 0 var(--space-3);
 }
 
