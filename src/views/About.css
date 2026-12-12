@@ -41,16 +41,17 @@
   margin-bottom: 0;
 }
 
-/* What we've fixed: a quiet band between the team and the research, set as large claims with
-   their story under each, separated by space alone. */
+/* What we've fixed: a deep-green band. Each story leads with its result drawn as a picture,
+   so the eye lands on what changed before it reads how. Space alone separates the stories. */
 .about-results {
   padding: var(--space-16) 0;
-  background-color: var(--bg-secondary);
+  background-color: var(--surface-act);
+  color: var(--text-on-act);
 }
 
 .about-results h2 {
   font-size: clamp(var(--text-2xl), 4vw, var(--text-3xl));
-  color: var(--text-primary);
+  color: var(--text-on-act);
   margin: 0 0 var(--space-12);
 }
 
@@ -59,38 +60,134 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-12);
-  max-width: var(--layout-prose-max);
+  gap: var(--space-16);
 }
 
-.result h3 {
-  font-size: var(--text-xl);
-  color: var(--text-primary);
+.result {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.result-stat {
+  margin: var(--space-4) 0 0;
+  color: var(--text-on-act-muted);
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+}
+
+.result-number {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(3.5rem, 8vw, 5.5rem);
+  line-height: 1;
+  color: var(--eyebrow-on-act);
+}
+
+.result-story h3 {
+  font-size: clamp(var(--text-xl), 3vw, 2rem);
+  line-height: var(--leading-snug);
+  color: var(--text-on-act);
   margin: 0 0 var(--space-3);
 }
 
-.result p {
+.result-story p {
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--text-on-act-muted);
   line-height: var(--leading-body);
+}
+
+/* Exam relaunch: how many exams ran at once, before and after. */
+.result-bars {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+
+.result-bar-label {
+  font-size: var(--text-sm);
+  color: var(--text-on-act-muted);
+}
+
+.result-bar {
+  display: block;
+  height: 1.5rem;
+  width: var(--bar);
+  border-radius: var(--radius-pill);
+  background-color: var(--text-on-act-muted);
+  opacity: 0.45;
+}
+
+.result-bar--after {
+  background-color: var(--eyebrow-on-act);
+  opacity: 1;
+}
+
+/* Integrations: one dot for each customer system connected. */
+.result-dots {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 5px;
+  max-width: 22rem;
+}
+
+.result-dot {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: var(--eyebrow-on-act);
+}
+
+/* Product line: eight products, then the four that stayed. */
+.result-products {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.result-product-row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.result-product {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 6px;
+  background-color: var(--text-on-act-muted);
+  opacity: 0.45;
+}
+
+.result-product--kept {
+  background-color: var(--eyebrow-on-act);
+  opacity: 1;
 }
 
 @media (max-width: 768px) {
   .about-results {
     padding: var(--space-12) 0;
   }
+
+  .result {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .result-list {
+    gap: var(--space-12);
+  }
 }
 
-/* The research: a deep-green band, so it reads as its own beat with no box around it. */
+/* The research: its own band after the green results, with no box around it. */
 .about-research {
   padding: var(--space-16) 0;
-  background-color: var(--surface-act);
-  color: var(--text-on-act);
+  background-color: var(--bg-secondary);
 }
 
 .about-research h2 {
   font-size: clamp(var(--text-2xl), 4vw, var(--text-3xl));
-  color: var(--text-on-act);
+  color: var(--text-primary);
   margin: 0 0 var(--space-6);
 }
 
@@ -99,14 +196,14 @@
 }
 
 .about-research .about-intro-copy p {
-  color: var(--text-on-act-muted);
+  color: var(--text-secondary);
 }
 
 .about-research-link {
   display: block;
   width: fit-content;
   margin-top: var(--space-4);
-  color: var(--eyebrow-on-act);
+  color: var(--accent-color);
   font-weight: var(--weight-semibold);
   text-decoration: underline;
   text-underline-offset: 3px;

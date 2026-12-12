@@ -82,29 +82,62 @@ const members = AUTHORS.filter((author) => !author.draft)
         <h2 id="results-heading">What we've fixed before</h2>
         <ol class="result-list" role="list">
           <li class="result">
-            <h3>A remote exam platform relaunched in under four months.</h3>
-            <p>
-              When testing centers closed in 2020, a global testing company's remote exams had
-              to carry far more people than the platform was built for. We helped rebuild and
-              relaunch it in less than four months. It ran 80% more exams at once, and
-              dropped video connections fell by half.
-            </p>
+            <div class="result-figure">
+              <div class="result-bars" aria-hidden="true">
+                <span class="result-bar-label">Before</span>
+                <span class="result-bar" style="--bar: 56%"></span>
+                <span class="result-bar-label">After</span>
+                <span class="result-bar result-bar--after" style="--bar: 100%"></span>
+              </div>
+              <p class="result-stat"><span class="result-number">80%</span> more exams running at once</p>
+            </div>
+            <div class="result-story">
+              <h3>A remote exam platform relaunched in under four months.</h3>
+              <p>
+                When testing centers closed in 2020, a global testing company's remote exams had
+                to carry far more people than the platform was built for. We helped rebuild and
+                relaunch it in less than four months, and dropped video connections fell by half.
+              </p>
+            </div>
           </li>
           <li class="result">
-            <h3>Integrations went from a sales blocker to a selling point.</h3>
-            <p>
-              A software company's missing integrations were blocking sales. One of us owned the
-              fix from choosing a vendor through the build, with one name on every handoff.
-              Within a year, the product connected securely to more than 100 of its customers'
-              systems.
-            </p>
+            <div class="result-figure">
+              <div class="result-dots" aria-hidden="true">
+                {Array.from({ length: 100 }, () => <span class="result-dot"></span>)}
+              </div>
+              <p class="result-stat"><span class="result-number">100+</span> customer systems connected in one year</p>
+            </div>
+            <div class="result-story">
+              <h3>Integrations went from a sales blocker to a selling point.</h3>
+              <p>
+                A software company's missing integrations were blocking sales. One of us owned the
+                fix from choosing a vendor through the build, with one name on every handoff.
+              </p>
+            </div>
           </li>
           <li class="result">
-            <h3>Eight products on six platforms became four on three.</h3>
-            <p>
-              Another company needed a simpler product line before it could win the two largest clients in its history. One of us helped consolidate it,
-              and it won them.
-            </p>
+            <div class="result-figure">
+              <div class="result-products" aria-hidden="true">
+                <div class="result-product-row">
+                  {Array.from({ length: 8 }, () => <span class="result-product"></span>)}
+                </div>
+                <div class="result-product-row">
+                  {Array.from({ length: 4 }, () => <span class="result-product result-product--kept"></span>)}
+                </div>
+              </div>
+              <p class="result-stat">
+                <span class="result-number" aria-hidden="true">8 → 4</span>
+                <span class="sr-only">8 products down to 4</span>
+                <span aria-hidden="true">products</span>, on 3 platforms instead of 6
+              </p>
+            </div>
+            <div class="result-story">
+              <h3>A simpler product line won the two largest clients in a company's history.</h3>
+              <p>
+                A company needed a simpler product line before it could win its two biggest
+                deals. One of us helped consolidate it, and it won them.
+              </p>
+            </div>
           </li>
         </ol>
       </div>
