@@ -27,35 +27,6 @@ const PARTNERS_WITHOUT_PROFILES = [
 const publishedNames = new Set(members.map((member) => member.name.toLowerCase()))
 const pendingPartners = PARTNERS_WITHOUT_PROFILES.filter((partner) => !publishedNames.has(partner.name.toLowerCase()))
 
-const capabilities = [
-  { name: 'DevOps', description: 'CI/CD pipelines, infrastructure as code, monitoring and observability' },
-  { name: 'Design', description: 'User research, UX design, visual design, design systems' },
-  { name: 'Front End', description: 'React, Vue, Angular, responsive design, performance optimization' },
-  { name: 'Back End', description: 'APIs, microservices, databases, system architecture' },
-]
-
-const industries = [
-  {
-    name: 'Legal, Policy & Compliance',
-    description:
-      'Protected-data handling and compliance frameworks (SOC 2, HIPAA, FERPA, GDPR, NIST), plus high-stakes migrations and records systems that hold up under legal scrutiny.',
-  },
-  {
-    name: 'Consumer Products & Services',
-    description:
-      'Onboarding and adoption grounded in behavioral science, platform modernization, and integration strategy that turns signups into retention and lifts delivery velocity.',
-  },
-  {
-    name: 'Health & Safety',
-    description:
-      'Safety-critical reliability and HIPAA-bound delivery, with resilience built into how teams work, across healthcare DevOps and compliance-heavy operational systems.',
-  },
-  {
-    name: 'Education',
-    description:
-      'District-scale rostering and identity, standards-based integrations (LTI, OneRoster, SSO), and data consolidation for state reporting and adoption that sticks.',
-  },
-]
 ---
 <BaseLayout
   title="About"
@@ -64,15 +35,13 @@ const industries = [
   <div class="about">
     <section class="page-hero" aria-labelledby="about-heading">
       <div class="page-hero-content">
-        {/* FLAG: brand metaphor is the understory (beneath the canopy); confirm final hero wording with client */}
         <h1 id="about-heading">
-          The Understory Collaborative takes its name from the protective forest
-          layer that shelters vulnerable growth and creates the environment for a
-          rich diversity of life.
+          We're technical product managers who study how software teams talk to each other.
         </h1>
         <p class="page-hero-description">
-          Like the understory, we create the conditions for people and organizations
-          to flourish, through accessible, ethical technology and collaborative practice.
+          We take our name from the forest's understory, the layer that shelters new growth.
+          We create the conditions for your team to do its best work, and we leave once your
+          team can run it without us.
         </p>
       </div>
     </section>
@@ -136,38 +105,22 @@ const industries = [
       </div>
     </section>
 
-    <section class="about-capabilities" aria-labelledby="capabilities-heading">
+    <section class="about-research" aria-labelledby="research-heading">
       <div class="section-container">
-        <h2 id="capabilities-heading">Technical capabilities</h2>
-        <p class="about-section-intro">
-          Our team covers the full stack: infrastructure, back end, front end, and design.
-        </p>
-        <ul class="capability-cards" role="list">
-          {capabilities.map((capability) => (
-            <li class="capability-card">
-              <h3>{capability.name}</h3>
-              <p>{capability.description}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-
-    <section class="about-industries" aria-labelledby="industries-heading">
-      <div class="section-container">
-        <h2 id="industries-heading">Industry expertise</h2>
-        <p class="about-section-intro">
-          These are the industries where we've spent the most time, and we know what tends
-          to be hard in each.
-        </p>
-        <ul class="industry-cards" role="list">
-          {industries.map((industry) => (
-            <li class="industry-card">
-              <h3>{industry.name}</h3>
-              <p>{industry.description}</p>
-            </li>
-          ))}
-        </ul>
+        <h2 id="research-heading">The research behind how we work</h2>
+        <div class="about-intro-copy">
+          <p>
+            One of us holds a PhD in how cross-functional software teams work together. When a
+            project keeps slipping, we look where that research and our own projects point:
+            a team that's afraid to report what's wrong, a team without the words for
+            invisible work, or information that gets lost in the handoffs.
+          </p>
+          <p>
+            We talk these problems through in public on our podcast, Between the Seams, so you
+            can hear how we think before you ever talk to us.
+          </p>
+          <a href="/podcast" class="about-research-link">Listen to Between the Seams</a>
+        </div>
       </div>
     </section>
 

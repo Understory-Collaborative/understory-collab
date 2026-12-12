@@ -195,8 +195,16 @@
 .causes h2 {
   font-size: clamp(var(--text-2xl), 4vw, var(--text-3xl));
   color: var(--text-on-act);
-  margin: 0 0 var(--space-12);
+  margin: 0 0 var(--space-4);
   max-width: 22ch;
+}
+
+.causes-intro {
+  margin: 0 0 var(--space-12);
+  max-width: 48ch;
+  color: var(--text-on-act-muted);
+  font-size: var(--text-lg);
+  line-height: var(--leading-body);
 }
 
 .cause-list {
