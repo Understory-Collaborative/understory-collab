@@ -118,6 +118,15 @@
   line-height: var(--leading-body);
 }
 
+.how-fit {
+  max-width: var(--layout-prose-max);
+  margin: var(--space-16) 0 0;
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
 @media (max-width: 768px) {
   .about-pain,
   .about-after,
