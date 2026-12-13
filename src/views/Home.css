@@ -247,9 +247,11 @@
 }
 
 /* How We Work (white) — three columns */
+/* The heading shares the first stage's band, so it reads as the title of Root, Rise, and
+   Flourish instead of a band of its own. */
 .how-we-work {
   padding: var(--space-16) 0 0;
-  background-color: var(--bg-primary);
+  background-color: var(--bg-secondary);
 }
 
 .how-we-work h2 {
@@ -277,6 +279,14 @@
 
 .work-step:nth-child(odd) {
   background-color: var(--bg-secondary);
+}
+
+.work-step:nth-child(even) {
+  background-color: var(--bg-primary);
+}
+
+.work-step:first-child {
+  padding-top: var(--space-4);
 }
 
 .work-art {
