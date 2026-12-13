@@ -118,13 +118,24 @@
   line-height: var(--leading-body);
 }
 
-.how-fit {
-  max-width: var(--layout-prose-max);
-  margin: var(--space-16) 0 0;
+.how-why {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-12) var(--space-8);
+  margin-top: var(--space-16);
+}
+
+.how-why h3 {
   font-size: var(--text-xl);
   line-height: var(--leading-snug);
-  font-weight: var(--weight-semibold);
   color: var(--text-primary);
+  margin: 0 0 var(--space-2);
+}
+
+.how-why p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: var(--leading-body);
 }
 
 @media (max-width: 768px) {
@@ -134,7 +145,8 @@
     padding: var(--space-12) 0;
   }
 
-  .how-list {
+  .how-list,
+  .how-why {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-8);
   }
