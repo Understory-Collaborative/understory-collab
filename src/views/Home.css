@@ -338,6 +338,14 @@
   max-width: 40ch;
 }
 
+.outcome-why {
+  max-width: 48ch;
+  margin: 0 0 var(--space-8);
+  font-size: var(--text-lg);
+  line-height: var(--leading-body);
+  color: var(--text-secondary);
+}
+
 /* The outcome: one clear DM, sent before anyone asked, under the line it proves. */
 .outcome {
   padding: var(--space-16) 0;
