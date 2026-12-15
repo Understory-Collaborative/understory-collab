@@ -4,6 +4,7 @@
 // opens a dropdown with a grace period on leave, Escape and an outside click close it,
 // ArrowDown on the button opens it, and opening one closes the others.
 import treeMark from '../assets/noun-tree-with-leaves-6402273.svg'
+import { OFFICE_HOURS_REGISTER_URL } from '../data/officeHours'
 import './Navigation.css'
 
 // The menu is built around what a visitor came for: an answer, help with the work, or
@@ -112,6 +113,7 @@ const isActive = (to: string) => pathname === to || pathname.startsWith(`${to}/`
     </ul>
 
     <div class="nav-actions">
+      <a href={OFFICE_HOURS_REGISTER_URL} class="nav-cta">Free office hours</a>
       <button type="button" class="theme-toggle" aria-label="Switch theme">
         <!-- Both icons ship; CSS shows the one for the current theme, so the right icon is
              there on first paint. Light mode shows the moon, dark mode shows the sun. -->
@@ -207,6 +209,11 @@ const isActive = (to: string) => pathname === to || pathname.startsWith(`${to}/`
   // Dropdowns. On desktop each opens as a popover on hover or click; on mobile it expands
   // inline within the stacked menu. Opening one closes the others.
   const closers: ((next: boolean) => void)[] = []
+  // Hover opens and closes a dropdown only in the desktop popover layout, with a mouse.
+  // On a phone a tap fires mouseenter and mouseleave too, and in the stacked menu the
+  // mouseleave grace timer would close a menu the visitor just opened. Keep this width in
+  // step with the collapse breakpoint in Navigation.css.
+  const hoverMenus = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1241px)')
 
   document.querySelectorAll<HTMLLIElement>('[data-nav-dropdown]').forEach((dropdown) => {
     const button = dropdown.querySelector<HTMLButtonElement>('.nav-dropdown-toggle')
@@ -253,11 +260,13 @@ const isActive = (to: string) => pathname === to || pathname.startsWith(`${to}/`
     closers.push(setOpen)
 
     dropdown.addEventListener('mouseenter', () => {
+      if (!hoverMenus.matches) return
       cancelClose()
       if (!open) openedByHover = true
       setOpen(true)
     })
     dropdown.addEventListener('mouseleave', () => {
+      if (!hoverMenus.matches) return
       cancelClose()
       openedByHover = false
       closeTimer = setTimeout(() => setOpen(false), 300)

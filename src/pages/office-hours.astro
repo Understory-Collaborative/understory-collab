@@ -1,10 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
+import { OFFICE_HOURS_REGISTER_URL as REGISTER_URL } from '../data/officeHours'
 import '../views/OfficeHours.css'
-
-// Zoom meeting registration: sign-ups are approved by hand, and each one answers a required
-// question. Office hours went free on 2026-10-10 (HANDOFF D3).
-const REGISTER_URL = 'https://us06web.zoom.us/meeting/register/UNoT1xY4QRmrZLNqtErjRw'
 ---
 <BaseLayout
   title="Office hours"
