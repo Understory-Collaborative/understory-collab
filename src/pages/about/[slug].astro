@@ -9,6 +9,7 @@ import { formatDate } from '../../lib/frontmatter.js'
 import { ARCHETYPES, RENAISSANCE } from '../../data/tpmSelfCheckData'
 import { personNode } from '../../lib/structuredData.js'
 import { getBookingMember } from '../../data/bookingData'
+import { splitLinks, stripLinks } from '../../lib/bioLinks.js'
 import LucideIcon from '../../components/LucideIcon.astro'
 import '../../views/AuthorProfile.css'
 
@@ -34,7 +35,7 @@ const posts = (await getPublishedPosts()).filter(
 ---
 <BaseLayout
   title={author.name}
-  description={author.bio[0] || `${author.name} at Understory Collaborative.`}
+  description={author.bio[0] ? stripLinks(author.bio[0]) : `${author.name} at Understory Collaborative.`}
   image={author.photo || undefined}
   ogType="profile"
   noindex={author.draft}
@@ -93,7 +94,13 @@ const posts = (await getPublishedPosts()).filter(
       <div class="author-profile-column">
         <h2 id="author-bio-heading">About {author.name}</h2>
         {author.bio.length > 0 ? (
-          author.bio.map((paragraph) => <p>{paragraph}</p>)
+          author.bio.map((paragraph) => (
+            <p>
+              {splitLinks(paragraph).map((part) =>
+                part.href ? <a href={part.href}>{part.text}</a> : part.text,
+              )}
+            </p>
+          ))
         ) : (
           <p class="author-profile-placeholder">Bio coming soon.</p>
         )}

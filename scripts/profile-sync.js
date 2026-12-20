@@ -40,6 +40,7 @@ import { generatePortrait } from './portrait.js'
 import { keepOneAccent } from './portrait-accent.js'
 import { HAND_AUTHORS } from '../src/data/authors.js'
 import { ARCHETYPES, RENAISSANCE } from '../src/data/tpmSelfCheckData.js'
+import { stripLinks } from '../src/lib/bioLinks.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const GENERATED_FILE = join(root, 'src', 'data', 'team.generated.js')
@@ -87,6 +88,14 @@ export function parseLinks(markdown) {
   return links
 }
 
+// Bio text without Docs' markdown: bold and italics dropped, escapes undone.
+function cleanBioText(text) {
+  return text
+    .replace(/[*_`]/g, '')
+    .replace(/\\([\\[\]().!-])/g, '$1')
+    .trim()
+}
+
 // The paragraphs under the "Bio" heading, up to the next heading or rule.
 export function parseBio(markdown) {
   const lines = markdown.split('\n')
@@ -97,12 +106,21 @@ export function parseBio(markdown) {
     const text = line.trim()
     if (/^#{1,6}\s/.test(text) || /^(\* \* \*|-{3,}|_{3,})$/.test(text)) break
     if (!text || text.startsWith('![')) continue
-    const clean = text
-      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-      .replace(/[*_`]/g, '')
-      .replace(/\\([\\[\]().!-])/g, '$1')
-      .trim()
-    if (clean && !/^write your bio here/i.test(clean)) paragraphs.push(clean)
+    // Links are set aside while the markup is cleaned, so an address keeps its underscores,
+    // then put back as [text](url). See src/lib/bioLinks.js.
+    const links = []
+    const clean = cleanBioText(
+      text.replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, (_, label, href) => {
+        const url = cleanHref(href)
+        const name = cleanBioText(label).replace(/[[\]]/g, '')
+        if (!name || !/^(https?:\/\/|\/)/.test(url)) return label
+        links.push(`[${name}](${url})`)
+        return `\uE000${links.length - 1}\uE000`
+      })
+      // Anything else written like a link (with a title, say) keeps just its text.
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1'),
+    ).replace(/\uE000(\d+)\uE000/g, (_, i) => links[i])
+    if (clean && !/^write your bio here/i.test(stripLinks(clean))) paragraphs.push(clean)
   }
   return paragraphs
 }
