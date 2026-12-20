@@ -4,7 +4,7 @@ export const DRIVE_PROFILES = [
   {
     "slug": "al-hulaton",
     "name": "J. Al Hulaton",
-    "role": "Co-founder, Understory Collaborative Fractional CTO · Technical Product Manager · Platform and Data Engineer",
+    "role": "Co-founder, Understory Collaborative. Fractional CTO · Technical Product Manager · Platform and Data Engineer",
     "tpmType": "polymath",
     "elsewhere": [],
     "sameAs": [],
@@ -24,7 +24,7 @@ export const DRIVE_PROFILES = [
     "slug": "webs",
     "name": "webs",
     "alternateName": "Stephanie Weber",
-    "role": "Co-founder",
+    "role": "Co-founder, Understory Collaborative · Collaboration Scientist",
     "tpmType": "polymath",
     "elsewhere": [
       {
@@ -62,13 +62,14 @@ export const DRIVE_PROFILES = [
     ],
     "aliases": [],
     "bio": [
-      "webs (Stephanie Weber) is a technical product manager who gets stuck software teams moving again. She has more than twenty years across education and technology, and she has a PhD from UNLV, where she studied how cross-functional software teams collaborate.",
-      "As a technical product manager, she introduced a product lifecycle that product and engineering adopted as their shared language. She built a system for engineering and product to talk about how confident they were in a ship date. She coached VPs of Engineering through organization-wide changes, and she designed a phased rollout of ai tools for developers, QA engineers, and product people.",
-      "She got there the long way. She spent ten years in the Clark County School District as a classroom teacher and digital learning coach, and co-founded The Intelligent Hoodlums, which runs professional learning for teachers. After a master's in educational leadership, and a couple of summers dealing at the World Series of Poker, she taught herself to code.",
-      "At ThoughtWorks she worked across full-stack development, security, and infrastructure, including a rebuild of how an airline manages aircraft maintenance and a GDPR build for a global fashion brand. She builds everything to be secure, accessible, and transparent by default."
+      "Software teams often stall over communication. Product and engineering use different words for the same problem, leaders and teams work from different deadlines, or someone knows a date will slip and has no way to say so.",
+      "That's what I study, and it's what I untangle. I find where a team's understanding has split, and I build the shared language that brings it back together, so they keep working that way after I leave. I start with what the leader thinks the problem is, turn it into hypotheses, and use research methods to test them with the people doing the work.",
+      "I worked with a team that didn't have the words to talk about unknowns, so every target date sounded like a promise, and their projects kept slipping. Each missed date had a knock-on effect, because someone had to go back to sales and to customers and move dates they'd already been given. I taught them the confidence score framework I'd first built on another team, a way to say how sure you are about a date and why, and they used it to talk about their own projects. They started giving dates they could stand behind and then hitting them. Leaders could plan releases around those dates, and the dates sales and customers were given held.",
+      "I also introduced a product lifecycle that product and engineering took up as their shared language, led integration migrations through breaking changes for more than 300 customers, cut $165,000 a year in operating costs by automating escalations, and coached VPs of Engineering through organization-wide changes.",
+      "Ten years as a teacher taught me to make a complicated problem clear to anyone, executives included. My PhD research in learning sciences looked at how cross-functional software teams collaborate, which is why I can facilitate the hard conversations between product and engineering. My work as a software developer at ThoughtWorks, a site reliability engineer, and a security specialist means I can check the code and see whether the build matches the plan. I've also delivered under pressure. During the pandemic, [Al Hulaton](/about/al-hulaton) and I were on the team that built a remote exam-delivery platform from scratch in four months, which is how we met. It kept a $258 million company out of bankruptcy, and it now delivers more than 7 million exams a year. I'm a researcher, a teacher, and an engineer, and I use all three to get your executives, product people, and engineers talking about the same problem in the same words."
     ],
     "driveId": "1tmbX-qDsmXZs5oWHeJLpSrGdpYOVSeQGvxQlfry1UiI",
-    "updated": "2026-12-09",
+    "updated": "2026-12-20",
     "photo": "/team/webs-b4bead205f2a.webp",
     "photoAlt": "Hedcut portrait of webs",
     "photoHash": "b4bead205f2a",
