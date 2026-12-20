@@ -6,6 +6,7 @@
 // studio w labs and Intelligent Hoodlums sites copy too; change them there first.
 
 import { getAuthorBySlug } from '../data/authors.js'
+import { stripLinks } from './bioLinks.js'
 
 export const SITE_NAME = 'Understory Collaborative'
 export const SITE_DESCRIPTION =
@@ -64,7 +65,7 @@ export function personNode(site, author) {
     name: author.name,
     ...(author.alternateName && { alternateName: author.alternateName }),
     ...(author.role && { jobTitle: author.role }),
-    ...(author.bio?.[0] && { description: author.bio[0] }),
+    ...(author.bio?.[0] && { description: stripLinks(author.bio[0]) }),
     ...(author.photo && { image: new URL(author.photo, site).href }),
     url: new URL(`/about/${author.slug}`, site).href,
     worksFor: { '@id': orgId(site) },
