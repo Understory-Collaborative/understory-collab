@@ -47,6 +47,11 @@
       "permanent": true
     },
     {
+      "source": "/al-hulaton",
+      "destination": "/about/al-hulaton",
+      "permanent": false
+    },
+    {
       "source": "/verena",
       "destination": "/about/verena",
       "permanent": false

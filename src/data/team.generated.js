@@ -2,6 +2,25 @@
 // Don't edit by hand: each person edits their own Doc, and the next sync rewrites this.
 export const DRIVE_PROFILES = [
   {
+    "slug": "al-hulaton",
+    "name": "J. Al Hulaton",
+    "role": "Co-founder, Understory Collaborative Fractional CTO · Technical Product Manager · Platform and Data Engineer",
+    "tpmType": "polymath",
+    "elsewhere": [],
+    "sameAs": [],
+    "aliases": [],
+    "bio": [
+      "I have worked in technology for more than 37 years. About half that time I built and ran systems as an engineer and IT leader. The other half I spent leading sales and marketing at tech companies, where I connected what customers needed, what sales promised, and what engineering could build. That combination is rare. I know how a product earns revenue, and I know how it gets built, deployed, and kept running.",
+      "The results show on both sides. During the pandemic, I helped build a remote exam-delivery platform from scratch in four months. It kept a $258 million company out of bankruptcy and now delivers more than 7 million exams a year. I have cut several processes in regulatory reporting at a large healthcare enterprise from four hours to one (some even less), and delivered the largest accounting and case management software rollout in a law firm's history on time and on budget. On the revenue side, I opened a market segment that grew to nearly 90% of a manufacturer's revenue within a year, and coached a new account manager who, within four months, was closing deals that made up 60% of his firm's revenue. You get one person who ties every technical decision to the business case, and who can walk your CFO through the costs and the return, your CTO and architects through the system design, and your engineers through the deployment pipeline on the same day."
+    ],
+    "driveId": "1co70iEkRvFHjcyX0A1BQZ9T9t0KmQBy3hpnIUZOr6Yw",
+    "updated": "2026-12-20",
+    "photo": "/team/al-hulaton-c53832bac77a-photo.webp",
+    "photoAlt": "Portrait of J. Al Hulaton",
+    "photoHash": "c53832bac77a",
+    "draft": false
+  },
+  {
     "slug": "webs",
     "name": "webs",
     "alternateName": "Stephanie Weber",
@@ -84,24 +103,5 @@ export const DRIVE_PROFILES = [
     "photoAlt": "Hedcut portrait of Verena",
     "photoHash": "5aa9036348eb",
     "draft": false
-  },
-  {
-    "slug": "al-hulaton",
-    "name": "J. Al Hulaton",
-    "role": "Co-founder, Understory Collaborative Fractional CTO · Technical Product Manager · Platform and Data Engineer",
-    "tpmType": "polymath",
-    "elsewhere": [],
-    "sameAs": [],
-    "aliases": [],
-    "bio": [
-      "I have worked in technology for more than 37 years. About half that time I built and ran systems as an engineer and IT leader. The other half I spent leading sales and marketing at tech companies, where I connected what customers needed, what sales promised, and what engineering could build. That combination is rare. I know how a product earns revenue, and I know how it gets built, deployed, and kept running.",
-      "The results show on both sides. During the pandemic, I helped build a remote exam-delivery platform from scratch in four months. It kept a $258 million company out of bankruptcy and now delivers more than 7 million exams a year. I have cut several processes in regulatory reporting at a large healthcare enterprise from four hours to one (some even less), and delivered the largest accounting and case management software rollout in a law firm's history on time and on budget. On the revenue side, I opened a market segment that grew to nearly 90% of a manufacturer's revenue within a year, and coached a new account manager who, within four months, was closing deals that made up 60% of his firm's revenue. You get one person who ties every technical decision to the business case, and who can walk your CFO through the costs and the return, your CTO and architects through the system design, and your engineers through the deployment pipeline on the same day."
-    ],
-    "driveId": "1co70iEkRvFHjcyX0A1BQZ9T9t0KmQBy3hpnIUZOr6Yw",
-    "updated": "2026-12-14",
-    "photo": "/team/al-hulaton-c53832bac77a-photo.webp",
-    "photoAlt": "Portrait of J. Al Hulaton",
-    "photoHash": "c53832bac77a",
-    "draft": true
   }
 ]
