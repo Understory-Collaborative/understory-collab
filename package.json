@@ -8,7 +8,8 @@
     "build": "node scripts/generate-sitemap.js && astro build",
     "preview": "astro preview",
     "sitemap": "node scripts/generate-sitemap.js",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "node --test scripts/*.test.js"
   },
   "dependencies": {
     "@astrojs/react": "^7.0.0",

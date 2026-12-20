@@ -88,7 +88,8 @@ export const DRIVE_PROFILES = [
   {
     "slug": "al-hulaton",
     "name": "J. Al Hulaton",
-    "alternateName": "Role: Co-founder, Understory Collaborative Fractional CTO · Technical Product Manager · Platform and Data Engineer",
+    "role": "Co-founder, Understory Collaborative Fractional CTO · Technical Product Manager · Platform and Data Engineer",
+    "tpmType": "polymath",
     "elsewhere": [],
     "sameAs": [],
     "aliases": [],

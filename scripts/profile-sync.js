@@ -56,9 +56,10 @@ const PLACEHOLDER_LINK = /your-name|example\.com/i
 const LABELS = ['slug', 'full name', 'role', 'tpm type', 'use my photo as is', 'links']
 
 // Pull a labeled line ("Slug: webs", maybe bold) out of the markdown. Returns the value
-// and the markdown without that line.
+// and the markdown without that line. The match stays on the label's own line, so an
+// empty label ("Full name:" left blank) doesn't take the next line as its value.
 export function takeLabel(markdown, label) {
-  const pattern = new RegExp(`^\\*{0,2}${label}\\*{0,2}:\\*{0,2}\\s*(.*?)\\s*$`, 'im')
+  const pattern = new RegExp(`^\\*{0,2}${label}\\*{0,2}:\\*{0,2}[ \\t]*(.*?)[ \\t]*$`, 'im')
   const match = pattern.exec(markdown)
   if (!match) return { value: '', markdown }
   let value = match[1].replace(/[*_`]/g, '').replace(/\(optional\)/i, '').trim()
@@ -106,10 +107,16 @@ export function parseBio(markdown) {
   return paragraphs
 }
 
-// A TPM type written as its name ("The Polymath", or just "Polymath") or its id.
+// A TPM type written as its name ("The Polymath", or just "Polymath") or its id. Ending
+// punctuation ("The Polymath.") is ignored.
 export function findTpmType(text) {
   if (!text) return null
-  const key = text.toLowerCase().replace(/^the\s+/, '').trim()
+  const key = text
+    .toLowerCase()
+    .trim()
+    .replace(/[.,;:!?]+$/, '')
+    .replace(/^the\s+/, '')
+    .trim()
   return (
     [...ARCHETYPES, RENAISSANCE].find(
       (type) => type.id === key || type.name.toLowerCase().replace(/^the\s+/, '') === key,
