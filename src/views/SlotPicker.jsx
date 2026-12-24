@@ -7,7 +7,7 @@ import { dayKey, dayLabel, timeLabel } from '../lib/bookingTime.js'
 const DAYS_PER_PAGE = 5
 
 // Give it a `key` that changes with `slots` so the week resets to the first page.
-function SlotPicker({ slots, slotStatus, timeZone, start, onSelect, disabled, memberName, notice }) {
+function SlotPicker({ slots, slotStatus, timeZone, start, onSelect, disabled, memberName, memberEmail, notice }) {
   const [first, setFirst] = useState(0) // index of the first day shown
 
   const days = useMemo(() => {
@@ -130,6 +130,12 @@ function SlotPicker({ slots, slotStatus, timeZone, start, onSelect, disabled, me
               </div>
             ))}
           </div>
+
+          {memberEmail && (
+            <p className="booking-other-time">
+              Don't see a time that works? Email <a href={`mailto:${memberEmail}`}>{memberEmail}</a> and we'll find one.
+            </p>
+          )}
         </>
       )}
     </div>
