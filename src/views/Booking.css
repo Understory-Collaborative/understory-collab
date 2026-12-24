@@ -304,6 +304,23 @@
   cursor: not-allowed;
 }
 
+.booking-months {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Current month: filled like a chosen time, plus an underline so it isn't color alone. */
+.booking-month-btn[aria-pressed='true'],
+.booking-month-btn[aria-pressed='true']:hover:not(:disabled) {
+  background-color: var(--action);
+  border-color: var(--action);
+  color: var(--action-text);
+  font-weight: var(--weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .booking-columns {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

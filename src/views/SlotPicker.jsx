@@ -8,7 +8,7 @@ const DAYS_PER_PAGE = 5
 
 // Give it a `key` that changes with `slots` so the week resets to the first page.
 function SlotPicker({ slots, slotStatus, timeZone, start, onSelect, disabled, memberName, notice }) {
-  const [page, setPage] = useState(0)
+  const [first, setFirst] = useState(0) // index of the first day shown
 
   const days = useMemo(() => {
     const map = new Map()
@@ -20,12 +20,23 @@ function SlotPicker({ slots, slotStatus, timeZone, start, onSelect, disabled, me
     return [...map.values()]
   }, [slots, timeZone])
 
-  const pageCount = Math.max(1, Math.ceil(days.length / DAYS_PER_PAGE))
-  const visibleDays = days.slice(page * DAYS_PER_PAGE, page * DAYS_PER_PAGE + DAYS_PER_PAGE)
+  const visibleDays = days.slice(first, first + DAYS_PER_PAGE)
+
+  // Shortcuts to the first open day of each month, so far-off dates aren't many clicks away.
+  const months = useMemo(() => {
+    const map = new Map()
+    days.forEach((d, index) => {
+      const key = d.key.slice(0, 7)
+      if (!map.has(key)) map.set(key, { key, index, iso: d.slots[0] })
+    })
+    return [...map.values()]
+  }, [days])
 
   const weekday = (iso) => new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short' }).format(new Date(iso))
   const dayNum = (iso) => new Intl.DateTimeFormat('en-US', { timeZone, day: 'numeric' }).format(new Date(iso))
   const month = (iso) => new Intl.DateTimeFormat('en-US', { timeZone, month: 'short' }).format(new Date(iso))
+  const monthName = (iso) =>
+    new Intl.DateTimeFormat('en-US', { timeZone, month: 'long', year: 'numeric' }).format(new Date(iso))
   const mailto = <a href="mailto:contact@understorycollab.com">contact@understorycollab.com</a>
 
   return (
@@ -45,11 +56,29 @@ function SlotPicker({ slots, slotStatus, timeZone, start, onSelect, disabled, me
         </p>
       )}
       {slotStatus === 'ready' && days.length === 0 && (
-        <p>No open times in the next few weeks. Please email {mailto}.</p>
+        <p>No open times in the next few months. Please email {mailto}.</p>
       )}
 
       {days.length > 0 && (
         <>
+          {months.length > 1 && (
+            <div className="booking-months" role="group" aria-label="Jump to a month">
+              {months.map((m) => (
+                <button
+                  key={m.key}
+                  type="button"
+                  className="booking-nav-btn booking-month-btn"
+                  aria-pressed={visibleDays[0].key.startsWith(m.key)}
+                  aria-label={monthName(m.iso)}
+                  onClick={() => setFirst(m.index)}
+                  disabled={disabled}
+                >
+                  {month(m.iso)}
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className="booking-week-nav">
             <p className="booking-week-range" aria-live="polite">
               {month(visibleDays[0].slots[0])} {dayNum(visibleDays[0].slots[0])} to{' '}
@@ -59,16 +88,16 @@ function SlotPicker({ slots, slotStatus, timeZone, start, onSelect, disabled, me
               <button
                 type="button"
                 className="booking-nav-btn"
-                onClick={() => setPage((p) => p - 1)}
-                disabled={page === 0 || disabled}
+                onClick={() => setFirst((i) => Math.max(0, i - DAYS_PER_PAGE))}
+                disabled={first === 0 || disabled}
               >
                 <span aria-hidden="true">‹</span> Earlier
               </button>
               <button
                 type="button"
                 className="booking-nav-btn"
-                onClick={() => setPage((p) => p + 1)}
-                disabled={page >= pageCount - 1 || disabled}
+                onClick={() => setFirst((i) => i + DAYS_PER_PAGE)}
+                disabled={first + DAYS_PER_PAGE >= days.length || disabled}
               >
                 Later <span aria-hidden="true">›</span>
               </button>
