@@ -286,6 +286,7 @@ function Booking({ member, host = {} }) {
                     onSelect={chooseTime}
                     disabled={sending}
                     memberName={member.name}
+                    memberEmail={member.email}
                     notice={status === 'taken' ? 'That time was just taken. Please pick another.' : ''}
                   />
                 </section>
