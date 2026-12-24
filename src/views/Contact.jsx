@@ -353,7 +353,8 @@ function Contact() {
               <div className="contact-status" role="status" aria-live="polite">
                 {status === 'success' && (
                   <p className="contact-success">
-                    Thanks, we'll be in touch.
+                    Thanks, we've got your note. One of us will read it and email you back.
+                    If it's a good match, we'll set up a time to talk.
                   </p>
                 )}
               </div>

@@ -1,6 +1,5 @@
 .footer {
   background-color: var(--bg-secondary);
-  border-top: 1px solid var(--border-color);
   padding: 3rem var(--layout-gutter) 2rem;
   margin-top: auto;
 }
@@ -45,7 +44,6 @@
   color: var(--text-secondary);
   text-decoration: none;
   font-weight: 500;
-  padding: 0.25rem;
   border-radius: 4px;
 }
 
@@ -65,8 +63,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border-color);
 }
 
 .footer-contact a {
@@ -163,6 +159,14 @@
   .footer-main {
     flex-direction: column;
     gap: 1.5rem;
+  }
+
+  /* In a column, the 320px flex-basis would become the block's height and leave a gap
+     under the form, so the block sizes to its content instead. */
+  .footer-subscribe {
+    flex: 0 0 auto;
+    max-width: none;
+    width: 100%;
   }
 
   .footer-copyright {
