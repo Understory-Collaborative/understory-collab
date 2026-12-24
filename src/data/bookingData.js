@@ -23,7 +23,7 @@ export const BOOKING_MEMBERS = [
       4: [['07:00', '16:00']],
     },
     minNoticeHours: 4, // earliest a slot can be booked, from now (webs, Dec 8 2026)
-    daysAhead: 21, // how far ahead slots are offered
+    daysAhead: 90, // how far ahead slots are offered: about 3 months (webs, Dec 24 2026)
     bufferMinutes: 15, // free time kept before and after each meeting (webs, Dec 8 2026)
     // Meeting types confirmed by webs, Dec 8 2026.
     meetingTypes: [

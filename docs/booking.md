@@ -53,6 +53,17 @@ across every calendar they list. A booking goes on that member's booking calenda
 
 Calendar IDs are in each calendar's **Settings > Integrate calendar**.
 
+How far ahead times are offered is `daysAhead` in `src/data/bookingData.js`.
+
+## Changing which calendar bookings go on
+
+1. Share the new calendar with the account the booking page acts as (`BOOKING_WEBS_GOOGLE_USER`, or
+   the service account if that isn't set), with **Make changes to events**. Do this first: if any
+   listed calendar can't be read, no times are offered.
+2. In Vercel, add the new calendar to `BOOKING_WEBS_BUSY_CALENDARS`. Keep the old one listed, so
+   guests who already booked can still reschedule or cancel from their emails.
+3. Set `BOOKING_WEBS_CALENDAR` to the new calendar, then redeploy.
+
 ## Paid meeting types (Stripe)
 
 A meeting type with a `price` in `src/data/bookingData.js` is paid up front. Payments go to Understory Collaborative's Stripe account.

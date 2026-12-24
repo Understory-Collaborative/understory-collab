@@ -181,8 +181,20 @@ async function getAccessToken(subject) {
   return data.access_token
 }
 
+// Free/busy is asked for in chunks, so a long booking window never depends on how wide a
+// range Google accepts in one request.
+const BUSY_CHUNK_MS = 30 * 24 * 3600_000
+
 // Busy intervals across every listed calendar. Throws if any calendar can't be read.
 async function getBusy(token, calendarIds, timeMin, timeMax) {
+  const chunks = []
+  for (let from = timeMin; from < timeMax; from += BUSY_CHUNK_MS) {
+    chunks.push(getBusyChunk(token, calendarIds, from, Math.min(from + BUSY_CHUNK_MS, timeMax)))
+  }
+  return (await Promise.all(chunks)).flat()
+}
+
+async function getBusyChunk(token, calendarIds, timeMin, timeMax) {
   const res = await fetch('https://www.googleapis.com/calendar/v3/freeBusy', {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -391,16 +403,34 @@ async function calendarFetch(env, path, options = {}) {
   })
 }
 
+// Finds a booking's event. Looks on the booking calendar first, then on the member's other
+// listed calendars, so bookings made before the booking calendar changed can still be managed.
+// Returns { event, calendar }, or null if it's on none of them.
+async function findEvent(env, eventId) {
+  const path = `/events/${encodeURIComponent(eventId)}`
+  const res = await calendarFetch(env, path)
+  if (res.ok) return { event: await res.json(), calendar: env.calendar }
+  if (res.status !== 404 && res.status !== 410) throw new Error(`Event read failed: ${res.status}`)
+  for (const calendar of env.busyCalendars) {
+    if (calendar === env.calendar) continue
+    const other = await calendarFetch({ ...env, calendar }, path)
+    if (other.ok) return { event: await other.json(), calendar }
+    // 403: a calendar shared as free/busy only, which can't hold bookings.
+    if (![403, 404, 410].includes(other.status)) throw new Error(`Event read failed: ${other.status}`)
+  }
+  return null
+}
+
 // The booking behind a manage link, or null if it no longer exists or was cancelled.
 async function loadBooking(env, eventId) {
-  const res = await calendarFetch(env, `/events/${encodeURIComponent(eventId)}`)
-  if (res.status === 404 || res.status === 410) return null
-  if (!res.ok) throw new Error(`Event read failed: ${res.status}`)
-  const event = await res.json()
+  const found = await findEvent(env, eventId)
+  if (!found) return null
+  const { event, calendar } = found
   const props = event.extendedProperties?.private || {}
   if (event.status === 'cancelled' || props.booking !== '1') return null
   return {
     event,
+    calendar, // where the event lives, which may not be the current booking calendar
     typeId: props.type,
     guestName: props.guestName,
     guestEmail: props.guestEmail,
@@ -838,12 +868,8 @@ async function finalizePaid(sessionId) {
   const eventId = paidEventId(session.id)
 
   // Already booked (or booked, then cancelled)?
-  const existing = await calendarFetch(env, `/events/${eventId}`)
-  if (existing.ok) {
-    const event = await existing.json()
-    return { ...result, status: event.status === 'cancelled' ? 'cancelled' : 'booked' }
-  }
-  if (existing.status !== 404 && existing.status !== 410) throw new Error(`Event read failed: ${existing.status}`)
+  const existing = await findEvent(env, eventId)
+  if (existing) return { ...result, status: existing.event.status === 'cancelled' ? 'cancelled' : 'booked' }
   if (intent.metadata?.bookingCancelled === '1') return { ...result, status: 'cancelled' }
   if ((intent.latest_charge?.amount_refunded || 0) > 0) return { ...result, status: 'refunded' }
 
@@ -1069,7 +1095,7 @@ async function handleManage(req, res, params) {
       })
       payment = { label: type.price?.label || '', refunded }
     }
-    const del = await calendarFetch(env, `/events/${encodeURIComponent(ref.eventId)}?sendUpdates=none`, {
+    const del = await calendarFetch({ ...env, calendar: booking.calendar }, `/events/${encodeURIComponent(ref.eventId)}?sendUpdates=none`, {
       method: 'DELETE',
     })
     if (!del.ok && del.status !== 404 && del.status !== 410) {
@@ -1099,7 +1125,7 @@ async function handleManage(req, res, params) {
       return res.status(409).json({ ok: false, error: 'That time was just taken. Please pick another.' })
     }
     const end = start + type.minutes * 60_000
-    const patch = await calendarFetch(env, `/events/${encodeURIComponent(ref.eventId)}?sendUpdates=none`, {
+    const patch = await calendarFetch({ ...env, calendar: booking.calendar }, `/events/${encodeURIComponent(ref.eventId)}?sendUpdates=none`, {
       method: 'PATCH',
       body: JSON.stringify({
         start: { dateTime: new Date(start).toISOString(), timeZone: member.timeZone },
