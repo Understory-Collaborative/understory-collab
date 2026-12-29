@@ -11,16 +11,20 @@ export const BOOKING_MEMBERS = [
   {
     slug: 'webs',
     name: 'webs',
+    // Shown under the open times, for guests who need a different one.
+    email: 'webs@understorycollab.com',
     // IANA time zone the working hours below are in.
     timeZone: 'America/Los_Angeles',
     // Bookable hours per weekday (0 = Sunday). Times are 24h "HH:MM" in timeZone.
-    // Matches webs's Google appointment schedule ("Webs"), confirmed Dec 8 2026.
+    // Sunday to Thursday match webs's Google appointment schedule ("Webs"), confirmed Dec 8 2026.
     workingHours: {
       0: [['07:00', '16:00']],
       1: [['07:00', '18:00']],
       2: [['07:00', '16:00']],
       3: [['07:00', '16:00']],
       4: [['07:00', '16:00']],
+      // A day off, with a small window for guests who prefer Fridays (webs, Dec 24 2026).
+      5: [['09:00', '11:00']],
     },
     minNoticeHours: 4, // earliest a slot can be booked, from now (webs, Dec 8 2026)
     daysAhead: 90, // how far ahead slots are offered: about 3 months (webs, Dec 24 2026)

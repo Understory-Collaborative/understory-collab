@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import SlotPicker from './SlotPicker.jsx'
+import { getBookingMember } from '../data/bookingData.js'
 import { fullLabel, visitorTimeZone } from '../lib/bookingTime.js'
 import './Booking.css'
 
@@ -242,6 +243,7 @@ function ManageBooking() {
             onSelect={chooseTime}
             disabled={sending}
             memberName={booking.memberName}
+            memberEmail={getBookingMember(booking.member)?.email}
             notice={action === 'taken' ? 'That time was just taken. Please pick another.' : ''}
           />
           {start && (
