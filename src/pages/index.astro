@@ -4,6 +4,7 @@ import seedIcon from '../assets/noun-seed-6474297.svg'
 import sproutIcon from '../assets/noun-sprout-7907397.svg'
 import treeStepIcon from '../assets/noun-tree-201654.svg'
 import ucLogo from '../assets/UC_Logo.png'
+import ForestLayers from '../components/ForestLayers.astro'
 import '../views/Home.css'
 ---
 <BaseLayout description="When a project is late, a team is stuck, or your tooling has gotten away from you, we've worked through it before. Start wherever you're stuck.">
@@ -112,6 +113,7 @@ import '../views/Home.css'
     <section class="how-we-work" aria-labelledby="how-we-work-heading">
       <div class="section-container">
         <h2 id="how-we-work-heading">How we work</h2>
+        <ForestLayers />
         <ul class="work-grid" role="list">
           <li class="work-step">
             <img class="work-icon work-icon--seed" src={seedIcon.src} alt="" aria-hidden="true" />
