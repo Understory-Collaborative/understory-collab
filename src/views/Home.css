@@ -323,7 +323,7 @@
 }
 
 .work-step h3 {
-  font-size: clamp(var(--text-xl), 4vw, var(--text-3xl));
+  font-size: clamp(1.5rem, 2.4vw, var(--text-xl));
   line-height: var(--leading-snug);
   max-width: 24ch;
   color: var(--text-primary);
