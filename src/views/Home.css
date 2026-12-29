@@ -19,8 +19,8 @@
 }
 
 /* Same wrapper geometry as .section-container so the hero lines up with the sections below.
-   Asymmetric on wide screens: the headline takes the wider left column, and the supporting
-   line starts level with it in the narrow right column, so the headline reads first. */
+   Asymmetric on wide screens: the headline takes the wider left column and the supporting
+   line sits low in the narrow right column, so the empty space above it does the framing. */
 .home-hero-content {
   max-width: var(--layout-content-max);
   margin: 0 auto;
@@ -28,7 +28,7 @@
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: var(--space-12);
-  align-items: start;
+  align-items: end;
 }
 
 .home-hero-side {
