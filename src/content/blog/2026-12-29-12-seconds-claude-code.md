@@ -7,7 +7,7 @@ excerpt: "If your Claude Code hooks run your tests, a failing test can slip by a
 cover: "/blog-assets/12-seconds-claude-code/image-1.png"
 category: "BUILD"
 tags: "Claude Code, hooks, AI engineering, software testing"
-draft: true
+draft: false
 source: "drive"
 driveId: "1CbPfNIMbEZ4w1uPBKtwedofkrjlTSRcsn5pXsUojaag"
 updated: "2026-12-29"
