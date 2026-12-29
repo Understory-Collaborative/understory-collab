@@ -1,10 +1,9 @@
 ---
-title: "Blog post template"
+title: "The 12 Seconds From a Claude Code Talk on Why Failed Tests Pass"
 slug: "12-seconds-claude-code"
 date: "2026-12-29"
 author: "Al Hulaton"
 excerpt: "If your Claude Code hooks run your tests, a failing test can slip by and Claude will still report the work as finished. Here's how to fix it."
-cover: "/blog-assets/12-seconds-claude-code/image-1.png"
 category: "BUILD"
 tags: "Claude Code, hooks, AI engineering, software testing"
 draft: true
@@ -13,7 +12,12 @@ driveId: "1CbPfNIMbEZ4w1uPBKtwedofkrjlTSRcsn5pXsUojaag"
 updated: "2026-12-29"
 ---
 
-# The 12 Seconds From a Claude Code Talk on Why Failed Tests Pass
+## The 12 Seconds From a Claude Code Talk on Why Failed Tests Pass
+
+![](/blog-assets/12-seconds-claude-code/image-1.png)
+
+
+
 
 I recently watched a Claude Code best-practices talk by Lydia Hallie, who works on the Claude Code team at Anthropic. The whole talk is good, and at around [13:09](https://www.youtube.com/watch?v=vlfCjWuv4es&t=789s) she spends about twelve seconds on a point I haven't seen many YouTubers or bloggers cover. If your Claude Code hooks run your test suite, a failing test can slip by and Claude will report the work as finished.
 
