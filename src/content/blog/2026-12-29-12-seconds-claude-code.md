@@ -2,7 +2,7 @@
 title: "The 12 Seconds From a Claude Code Talk on Why Failed Tests Pass"
 slug: "12-seconds-claude-code"
 date: "2026-12-29"
-author: "Al Hulaton"
+author: "J. Al Hulaton"
 excerpt: "If your Claude Code hooks run your tests, a failing test can slip by and Claude will still report the work as finished. Here's how to fix it."
 category: "BUILD"
 tags: "Claude Code, hooks, AI engineering, software testing"
@@ -53,10 +53,4 @@ If you're starting from scratch, use a Stop hook with a shared wrapper script th
 
 This is one example of a common problem. Teams bring AI tools into their delivery process quickly and assume the safeguards work because nothing has failed loudly yet. They've attached a firehose to an old drip irrigation system. At Understory Collaborative, the gaps between tools, teams, and processes are the work we do.
 
-If this sounds like your team, you can start at [understorycollab.com](/) in one of three ways. Take What's On Fire?, a six-question self-check that gives you a written read on where your engineering team stands. Try the Technical Product Manager self-check to rate your strengths. Or join our free office hours on Tuesdays from 8:30 to 9:00 a.m. Pacific, a small group on Zoom where you can bring questions about AI adoption and sustainable team velocity.
-
-* * *
-
-**To preview:** keep your copy in the **Drafts** folder, then run the sync (GitHub Actions → Blog sync from Google Drive → Run workflow). Your private preview link is ready about a minute later.
-
-**To publish:** move your copy into the **Published** folder. It goes live within a day, or right away if you run the sync.
+If this sounds like your team, you can start at [understorycollab.com](/) in one of three ways. Take [What's On Fire?](/assessment), a six-question self-check that gives you a written read on where your engineering team stands. Try the [Technical Product Manager self-check](/tpm-self-check) to rate your strengths. Or join our [free office hours](/office-hours) on Tuesdays from 8:30 to 9:00 a.m. Pacific, a small group on Zoom where you can bring questions about AI adoption and sustainable team velocity.
