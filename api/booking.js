@@ -9,10 +9,15 @@
  *     member lists. If Google can't read any one of them, we offer no times at all
  *     (fail closed) rather than risk a double booking.
  *   - A booking is re-checked against free/busy right before it is written.
- *   - The event is written to the member's own booking calendar only, never to anyone
- *     else's. Google sends no invite (no attendees are added); instead we email the guest
- *     an .ics invite from the member's Understory address, so nothing shows another
- *     company's name.
+ *   - The event is written to the member's own booking calendar only.
+ *
+ * Shared events: when the member's Understory Google account has given permission
+ * (GOOGLE_REFRESH_TOKEN below), we check free/busy and write the event as that account, and
+ * add the guest to it.
+ * Google sends the invite, and any change the member makes in Google Calendar reaches the
+ * guest. Our own email still goes out, with the Reschedule and Cancel buttons. Without that
+ * permission, no guest is added and our email carries an .ics invite instead. Each event
+ * remembers which kind it is (`shared`), so earlier bookings keep working the way they began.
  *
  * Environment variables (set in Vercel, never committed). <SLUG> is the member slug in
  * upper case, e.g. WEBS. See docs/booking.md.
@@ -22,6 +27,10 @@
  *                                    must have the calendars shared with it.
  *   BOOKING_<SLUG>_BUSY_CALENDARS  — comma-separated calendar IDs to check for busy time
  *   BOOKING_<SLUG>_CALENDAR        — calendar ID bookings are written to
+ *   BOOKING_<SLUG>_GOOGLE_REFRESH_TOKEN — optional: permission to act as the Google
+ *                                    account that owns CALENDAR (shared events, above)
+ *   BOOKING_GOOGLE_OAUTH_CLIENT_ID, BOOKING_GOOGLE_OAUTH_CLIENT_SECRET — the Google app that
+ *                                    permission was given to (shared by all members)
  *   BOOKING_<SLUG>_FROM            — From address for the guest email, on a Resend-verified
  *                                    domain, e.g. "webs <webs@understorycollab.com>"
  *   BOOKING_<SLUG>_NOTIFY_TO       — where the member's "new booking" email goes
@@ -83,16 +92,25 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;')
 }
 
+function ownerLogin(refreshToken) {
+  const clientId = (process.env.BOOKING_GOOGLE_OAUTH_CLIENT_ID || '').trim()
+  const clientSecret = (process.env.BOOKING_GOOGLE_OAUTH_CLIENT_SECRET || '').trim()
+  return refreshToken && clientId && clientSecret ? { refreshToken, clientId, clientSecret } : null
+}
+
 function memberEnv(member) {
   const key = member.slug.toUpperCase().replace(/[^A-Z0-9]/g, '_')
   const get = (name) => (process.env[`BOOKING_${key}_${name}`] || '').trim()
   return {
     googleUser: get('GOOGLE_USER'),
+    // Set only when all three parts are there. Turns on shared events.
+    owner: ownerLogin(get('GOOGLE_REFRESH_TOKEN')),
     busyCalendars: get('BUSY_CALENDARS')
       .split(',')
       .map((id) => id.trim())
       .filter(Boolean),
     calendar: get('CALENDAR'),
+    bookingCalendar: get('CALENDAR'), // stays put when `calendar` is swapped for an older one
     from: get('FROM'),
     notifyTo: get('NOTIFY_TO'),
     videoUrl: get('VIDEO_URL'),
@@ -181,6 +199,36 @@ async function getAccessToken(subject) {
   return data.access_token
 }
 
+const ownerTokens = new Map() // refresh token → { token, expires }
+
+// Sign in as the Google account that owns the booking calendar.
+async function getOwnerToken(owner) {
+  const cached = ownerTokens.get(owner.refreshToken)
+  if (cached && cached.expires > Date.now() + 60_000) return cached.token
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'refresh_token',
+      refresh_token: owner.refreshToken,
+      client_id: owner.clientId,
+      client_secret: owner.clientSecret,
+    }),
+  })
+  if (!res.ok) {
+    const detail = await res.json().catch(() => ({}))
+    throw new Error(`Calendar owner sign-in failed: ${res.status} ${detail.error || ''}`.trim())
+  }
+  const data = await res.json()
+  ownerTokens.set(owner.refreshToken, { token: data.access_token, expires: Date.now() + data.expires_in * 1000 })
+  return data.access_token
+}
+
+// Who reads free/busy: the calendar owner when signed in, so no other company's account is
+// involved. That also means no times are offered if the sign-in stops working, rather than
+// failing after a guest has filled in the form or paid.
+const busyToken = (env) => (env.owner ? getOwnerToken(env.owner) : getAccessToken(env.googleUser))
+
 // Free/busy is asked for in chunks, so a long booking window never depends on how wide a
 // range Google accepts in one request.
 const BUSY_CHUNK_MS = 30 * 24 * 3600_000
@@ -261,7 +309,7 @@ function freeSlots(member, type, candidates, busy) {
 async function openSlots(member, type, env) {
   const candidates = candidateSlots(member, type, Date.now())
   if (candidates.length === 0) return []
-  const token = await getAccessToken(env.googleUser)
+  const token = await busyToken(env)
   const busy = await getBusy(
     token,
     env.busyCalendars,
@@ -276,7 +324,7 @@ async function openSlots(member, type, env) {
 // slot while it was open and may have spent a while paying.
 async function slotStillFree(member, type, env, start) {
   if (start <= Date.now()) return false
-  const token = await getAccessToken(env.googleUser)
+  const token = await busyToken(env)
   const end = start + type.minutes * 60_000
   const busy = await getBusy(token, env.busyCalendars, start - 3600_000, end + 3600_000)
   return freeSlots(member, type, [start], busy).length === 1
@@ -395,8 +443,12 @@ const manageUrl = (origin, ref, action) => `${origin}/book/manage?ref=${encodeUR
 
 // ---------- Google event read/write ----------
 
+// The owner's sign-in handles the booking calendar. Earlier bookings may be on a calendar the
+// owner can't edit, so while GOOGLE_USER is still set, those are reached through it. Remove
+// GOOGLE_USER once they're past.
 async function calendarFetch(env, path, options = {}) {
-  const token = await getAccessToken(env.googleUser)
+  const asOwner = env.owner && (env.calendar === env.bookingCalendar || !env.googleUser)
+  const token = asOwner ? await getOwnerToken(env.owner) : await getAccessToken(env.googleUser)
   return fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(env.calendar)}${path}`, {
     ...options,
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...(options.headers || {}) },
@@ -431,6 +483,7 @@ async function loadBooking(env, eventId) {
   return {
     event,
     calendar, // where the event lives, which may not be the current booking calendar
+    shared: props.shared === '1', // the guest is on the Google event, so Google tells them
     typeId: props.type,
     guestName: props.guestName,
     guestEmail: props.guestEmail,
@@ -583,7 +636,8 @@ async function sendUpdates(kind, { member, type, env, booking, eventId, sequence
     guestName,
     guestEmail,
   })
-  const attachments = [
+  // Shared events: Google sends the calendar part, and a second copy would show up twice.
+  const attachments = booking.shared ? undefined : [
     {
       filename: kind === 'cancelled' ? 'cancel.ics' : 'invite.ics',
       content: Buffer.from(ics).toString('base64'),
@@ -622,7 +676,9 @@ async function sendUpdates(kind, { member, type, env, booking, eventId, sequence
   const guestClosing =
     kind === 'cancelled'
       ? `Want to find another time? Book again at ${origin}/book/${member.slug}`
-      : 'The calendar invite is attached. Use the buttons above to change or cancel.'
+      : booking.shared
+        ? `${kind === 'moved' ? 'Your calendar invite is updated too.' : 'A calendar invite is on its way in a separate email.'} Use the buttons above to change or cancel.`
+        : 'The calendar invite is attached. Use the buttons above to change or cancel.'
   const guestText = [
     guestIntro,
     '',
@@ -695,12 +751,13 @@ async function sendUpdates(kind, { member, type, env, booking, eventId, sequence
 }
 
 // The calendar event a booking writes, minus its private properties.
-function eventBody({ member, type, guestName, email, note, videoUrl, start, end, label }) {
+// `shared` puts the guest on the event itself, so they can see everything in it.
+function eventBody({ member, type, guestName, email, note, videoUrl, start, end, label, shared }) {
   return {
     summary: `${type.name}: ${guestName} + ${member.name}`,
     description: [
       `${type.name} with ${member.name} (Understory Collaborative).`,
-      `Guest: ${guestName} <${email}>`,
+      shared ? null : `Guest: ${guestName} <${email}>`,
       label ? `Paid: ${label}` : null,
       note ? `Note: ${note}` : null,
       videoUrl ? `Join: ${videoUrl}` : null,
@@ -711,6 +768,7 @@ function eventBody({ member, type, guestName, email, note, videoUrl, start, end,
     start: { dateTime: new Date(start).toISOString(), timeZone: member.timeZone },
     end: { dateTime: new Date(end).toISOString(), timeZone: member.timeZone },
     reminders: { useDefault: true },
+    ...(shared ? { attendees: [{ email, displayName: guestName }] } : {}),
   }
 }
 
@@ -895,8 +953,10 @@ async function finalizePaid(sessionId) {
 
   // Claim the slot first with the fixed event ID: a second caller gets 409 and stops here.
   const end = start + type.minutes * 60_000
-  const privateProps = (zoomId) => ({
+  // The guest is added after that, once there's a Zoom link to send them.
+  const privateProps = (zoomId, shared) => ({
     booking: '1',
+    shared: shared ? '1' : '',
     type: type.id,
     guestName,
     guestEmail,
@@ -910,7 +970,7 @@ async function finalizePaid(sessionId) {
     body: JSON.stringify({
       id: eventId,
       ...eventBody({ member, type, guestName, email: guestEmail, note, videoUrl: env.videoUrl, start, end, label }),
-      extendedProperties: { private: privateProps('') },
+      extendedProperties: { private: privateProps('', false) },
     }),
   })
   if (insert.status === 409) return { ...result, status: 'booked' }
@@ -923,22 +983,26 @@ async function finalizePaid(sessionId) {
     timeZone: member.timeZone,
   })
   const videoUrl = zoom?.url || env.videoUrl
-  if (zoom) {
-    const patch = await calendarFetch(env, `/events/${eventId}?sendUpdates=none`, {
+  let shared = Boolean(env.owner)
+  if (zoom || shared) {
+    const patch = await calendarFetch(env, `/events/${eventId}?sendUpdates=${shared ? 'all' : 'none'}`, {
       method: 'PATCH',
       body: JSON.stringify({
-        ...eventBody({ member, type, guestName, email: guestEmail, note, videoUrl, start, end, label }),
-        extendedProperties: { private: privateProps(zoom.id) },
+        ...eventBody({ member, type, guestName, email: guestEmail, note, videoUrl, start, end, label, shared }),
+        extendedProperties: { private: privateProps(zoom?.id || '', shared) },
       }),
     })
-    if (!patch.ok) console.error('Paid booking Zoom patch failed with status', patch.status)
+    if (!patch.ok) {
+      console.error('Paid booking patch failed with status', patch.status)
+      shared = false // the guest isn't on the event, so our email carries the invite
+    }
   }
 
   const emailed = await sendUpdates('booked', {
     member,
     type,
     env,
-    booking: { guestName, guestEmail, guestTimeZone, start, end, videoUrl, note },
+    booking: { shared, guestName, guestEmail, guestTimeZone, start, end, videoUrl, note },
     eventId,
     sequence: 0,
     origin,
@@ -993,15 +1057,17 @@ async function handleBook(req, res, member, type, env, body) {
   })
   const videoUrl = zoom?.url || env.videoUrl
 
-  // Write to the member's booking calendar only. No attendees, so Google emails no one.
-  const eventRes = await calendarFetch(env, '/events?sendUpdates=none', {
+  // Write to the member's booking calendar only. Shared: Google invites the guest.
+  const shared = Boolean(env.owner)
+  const eventRes = await calendarFetch(env, `/events?sendUpdates=${shared ? 'all' : 'none'}`, {
     method: 'POST',
     body: JSON.stringify({
-      ...eventBody({ member, type, guestName, email, note, videoUrl, start, end }),
+      ...eventBody({ member, type, guestName, email, note, videoUrl, start, end, shared }),
       // Read back by the cancel/reschedule links. Private: only calendar editors see it.
       extendedProperties: {
         private: {
           booking: '1',
+          shared: shared ? '1' : '',
           type: type.id,
           guestName,
           guestEmail: email,
@@ -1023,7 +1089,7 @@ async function handleBook(req, res, member, type, env, body) {
     member,
     type,
     env,
-    booking: { guestName, guestEmail: email, guestTimeZone, start, end, videoUrl, note },
+    booking: { shared, guestName, guestEmail: email, guestTimeZone, start, end, videoUrl, note },
     eventId: event.id,
     sequence: 0,
     origin: siteOrigin(req),
@@ -1069,6 +1135,8 @@ async function handleManage(req, res, params) {
   }
 
   const origin = siteOrigin(req)
+  const bookingEnv = { ...env, calendar: booking.calendar }
+  const eventPath = `/events/${encodeURIComponent(ref.eventId)}?sendUpdates=${booking.shared ? 'all' : 'none'}`
 
   if (action === 'cancel') {
     // Paid: refund first (in full, or not at all), so a failed refund leaves the booking in
@@ -1095,7 +1163,7 @@ async function handleManage(req, res, params) {
       })
       payment = { label: type.price?.label || '', refunded }
     }
-    const del = await calendarFetch({ ...env, calendar: booking.calendar }, `/events/${encodeURIComponent(ref.eventId)}?sendUpdates=none`, {
+    const del = await calendarFetch(bookingEnv, eventPath, {
       method: 'DELETE',
     })
     if (!del.ok && del.status !== 404 && del.status !== 410) {
@@ -1125,7 +1193,7 @@ async function handleManage(req, res, params) {
       return res.status(409).json({ ok: false, error: 'That time was just taken. Please pick another.' })
     }
     const end = start + type.minutes * 60_000
-    const patch = await calendarFetch({ ...env, calendar: booking.calendar }, `/events/${encodeURIComponent(ref.eventId)}?sendUpdates=none`, {
+    const patch = await calendarFetch(bookingEnv, eventPath, {
       method: 'PATCH',
       body: JSON.stringify({
         start: { dateTime: new Date(start).toISOString(), timeZone: member.timeZone },
