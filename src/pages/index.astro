@@ -6,7 +6,7 @@ import treeStepIcon from '../assets/noun-tree-201654.svg'
 import { OFFICE_HOURS_REGISTER_URL, OFFICE_HOURS_WHEN } from '../data/officeHours'
 import '../views/Home.css'
 ---
-<BaseLayout description="It's broken, and no one knows why. We help teams build the systems to find out.">
+<BaseLayout description="We're consultants who have built AI workflows for team after team. We'll work with yours to build ones that fit your business.">
   {/* The page tells one story, for a leader whose software project is stuck: the problem,
      how it feels, why it happens, why us, the plan, the outcome, and the door. Each section
      should hand the reader to the next one. */}
@@ -14,15 +14,12 @@ import '../views/Home.css'
     <section class="home-hero" aria-labelledby="hero-heading">
       <div class="home-hero-content">
         <h1 id="hero-heading" class="home-hero-title">
-          It's broken, and no one knows why.
+          Put AI to work without becoming a developer.
         </h1>
         <div class="home-hero-side">
           <p class="home-hero-description">
-            That's what one customer was dealing with. A developer pointed AI at the problem and
-            went back to building a new feature. AI traced it to an older, custom setup that a
-            configuration had missed, and wrote a fix. The developer verified it and released it.
-            That worked because the team had taken the time to set up the right tools and systems
-            first. We help teams build those systems.
+            We're consultants who have built AI workflows for team after team. We'll work with
+            yours to build ones that fit your business, and teach them how to run them.
           </p>
           <div class="home-actions">
             <a href="/contact" class="btn btn-primary">Tell us what's going on</a>
@@ -34,19 +31,19 @@ import '../views/Home.css'
 
     <section class="dm-scene" aria-labelledby="dm-scene-heading">
       <div class="section-container">
-        <h2 id="dm-scene-heading">How are you feeling about it?</h2>
+        <h2 id="dm-scene-heading">Here's one we built for customer support.</h2>
+        <p class="dm-intro">
+          The AI coaches the support agent on what's missing, then sends the ticket to the
+          right team. This conversation is an example.
+        </p>
         <div class="dm-before">
-            <ol class="dm-pile" role="list" aria-label="Direct messages before working with us">
-              <li class="dm dm--you"><span class="dm-meta">You, Oct 28</span>Customer call tomorrow. Still Nov 14 for the portal?</li>
-              <li class="dm dm--lead"><span class="dm-meta">Eng lead, Oct 28</span>Yep, on track 👍</li>
-              <li class="dm dm--you"><span class="dm-meta">You, Nov 4</span>Saw the demo moved. Does that change Nov 14?</li>
-              <li class="dm dm--lead"><span class="dm-meta">Eng lead, Nov 4</span>Shouldn't! Checking with the team</li>
-              <li class="dm dm--you"><span class="dm-meta">You, Nov 7</span>Sales wants to announce it Monday. Can I tell them Nov 14?</li>
-              <li class="dm dm--you"><span class="dm-meta">You, Nov 7</span>?</li>
-              <li class="dm dm--you"><span class="dm-meta">You, Nov 10</span>Announcement's in an hour. Yes or no?</li>
-              <li class="dm dm--lead"><span class="dm-meta">Eng lead, Nov 10</span>Looks like it'll slip. Will know more next week</li>
-            </ol>
-          <p class="dm-caption">You want to grab the team by the shoulders and shake a real date out of them.</p>
+          <ol class="dm-pile dm-pile--steady" role="list" aria-label="Example conversation between a support agent and the AI">
+            <li class="dm dm--you"><span class="dm-meta">Support agent</span>Customer can't log in.</li>
+            <li class="dm dm--lead"><span class="dm-meta">AI</span>Which customer, and what do they see when they try? A title that says both will help the team find it.</li>
+            <li class="dm dm--you"><span class="dm-meta">Support agent</span>Riverside Clinic. The page goes blank after they enter their password.</li>
+            <li class="dm dm--lead"><span class="dm-meta">AI</span>Thanks, that's what the team needs. I sent the ticket to the login team's Slack channel.</li>
+          </ol>
+          <p class="dm-caption">Support sent three times as many high-quality tickets, and they closed sooner.</p>
         </div>
       </div>
     </section>
@@ -156,8 +153,8 @@ import '../views/Home.css'
 </BaseLayout>
 
 <script>
-  // The DM pile arrives one message at a time when it comes into view, so the pressure
-  // builds the way it does in a real inbox, and the caption lands last. Without
+  // The conversation arrives one message at a time when it comes into view, the way it
+  // does in a real chat, and the result lands last. Without
   // JavaScript, or for anyone who prefers reduced motion, the pile is simply there.
   const pile = document.querySelector<HTMLElement>('.dm-pile')
   const caption = document.querySelector<HTMLElement>('.dm-before .dm-caption')
