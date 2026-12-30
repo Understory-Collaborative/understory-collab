@@ -303,21 +303,24 @@
   position: relative;
 }
 
-.work-step .work-stage {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--brand-primary);
-  margin: 0 0 var(--space-2);
+/* The step line says what happens at this stage, and the story under it is the example. */
+.work-step h3 {
+  font-size: clamp(1.625rem, 3vw, 2.25rem);
+  line-height: var(--leading-snug);
+  max-width: 22ch;
+  color: var(--text-primary);
+  margin: 0 0 var(--space-6);
 }
 
-.work-step h3 {
-  font-size: clamp(1.5rem, 2.4vw, var(--text-xl));
+.work-step .work-stage {
+  color: var(--brand-primary);
+}
+
+.work-step h4 {
+  font-size: var(--text-lg);
   line-height: var(--leading-snug);
-  max-width: 24ch;
   color: var(--text-primary);
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-2);
 }
 
 .work-step p {
