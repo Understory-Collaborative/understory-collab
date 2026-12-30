@@ -114,18 +114,18 @@ import '../views/Home.css'
 
     <section class="outcome" aria-labelledby="outcome-heading">
       <div class="section-container">
-        <h2 id="outcome-heading">You finally get a date you can trust.</h2>
-        <p class="outcome-why">
-          We sit with your team through round after round, until every date comes with a
-          confidence score and the reasons behind it.
-        </p>
-        <p class="dm dm--lead dm--clear">
-          <span class="dm-meta">Eng lead, Jan 5, before you asked</span>
-          Portal is on track for <strong>Jan 23</strong>, and we're at <strong>85%</strong>{' '}
-          confidence. We took 15 off for dependencies, because we need payments access from
-          the platform team by Jan 9. If that slips, we ship without saved cards and add them
-          Feb 6.
-        </p>
+        <h2 id="outcome-heading">Your team turns workarounds into solutions.</h2>
+        <div class="outcome-why">
+          <p>
+            They can work out what isn't working and why, then design a solution with the tools
+            we taught them to use. The work runs more smoothly, and they keep finding new ways
+            to use what they have.
+          </p>
+          <p>
+            New tools aren't so weird anymore, either, because your people have a way to learn
+            the next one on their own.
+          </p>
+        </div>
       </div>
     </section>
 
@@ -186,29 +186,5 @@ import '../views/Home.css'
       { threshold: 0.3 },
     )
     observer.observe(pile)
-  }
-
-  // The clear DM in the outcome arrives alone, a beat after its heading, the one message
-  // nobody had to ask for.
-  const clearMessage = document.querySelector<HTMLElement>('.outcome .dm--clear')
-
-  if (clearMessage && !reduceMotion && 'IntersectionObserver' in window && 'animate' in clearMessage) {
-    clearMessage.style.opacity = '0'
-    const clearObserver = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return
-        clearObserver.disconnect()
-        clearMessage.style.opacity = ''
-        clearMessage.animate(
-          [
-            { opacity: 0, transform: 'translateY(24px) scale(0.97)' },
-            { opacity: 1, transform: 'none' },
-          ],
-          { duration: 300, delay: 500, easing: 'ease-out', fill: 'backwards' },
-        )
-      },
-      { threshold: 0.5 },
-    )
-    clearObserver.observe(clearMessage)
   }
 </script>

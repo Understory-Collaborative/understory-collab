@@ -80,8 +80,7 @@
   margin-top: var(--space-6);
 }
 
-/* How it feels: a tumbled pile of the leader's DMs asking for an update, with the caption
-   beside it. The one clear DM that answers it comes later, as the outcome. */
+/* The example: the support agent's conversation with the AI, with the result beside it. */
 .dm-scene {
   padding: var(--space-16) 0;
   background-color: var(--bg-primary);
@@ -155,19 +154,6 @@
   color: var(--text-secondary);
   font-size: var(--text-lg);
   line-height: var(--leading-body);
-}
-
-.dm--clear {
-  max-width: none;
-  margin: var(--space-12) 0 0;
-  padding: var(--space-5) var(--space-6);
-  font-size: var(--text-md);
-  line-height: var(--leading-body);
-  box-shadow: var(--shadow-lg);
-}
-
-.dm--clear strong {
-  font-weight: var(--weight-extrabold);
 }
 
 .dm-caption {
@@ -331,25 +317,18 @@
   max-width: 40ch;
 }
 
-.outcome-why {
-  max-width: 48ch;
-  margin: 0 0 var(--space-8);
-  font-size: var(--text-lg);
-  line-height: var(--leading-body);
-  color: var(--text-secondary);
-}
-
-/* The outcome: one clear DM, sent before anyone asked, under the line it proves. */
+/* The outcome: what the leader's team can do on their own, answering the workarounds
+   section near the top of the page. */
 .outcome {
   padding: var(--space-16) 0;
-  background-color: var(--bg-secondary);
+  background-color: var(--bg-primary);
 }
 
 .outcome .section-container {
   display: grid;
   grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
   gap: var(--space-12);
-  align-items: center;
+  align-items: start;
 }
 
 .outcome h2 {
@@ -358,16 +337,17 @@
   margin: 0;
 }
 
-.outcome .dm--clear {
-  margin: 0;
-  /* With no border, the clear message takes the pale chip fill so it stands apart from
-     its band; it's the one message on the page worth reading twice. */
-  background-color: var(--accent-warm-chip);
-  color: var(--brand-ink);
+.outcome-why {
+  display: grid;
+  gap: var(--space-5);
 }
 
-.outcome .dm--clear .dm-meta {
-  color: var(--brand-ink);
+.outcome-why p {
+  margin: 0;
+  max-width: 48ch;
+  font-size: var(--text-lg);
+  line-height: var(--leading-body);
+  color: var(--text-secondary);
 }
 
 /* The closing door: the main action, the small free one, and when office hours run. */
