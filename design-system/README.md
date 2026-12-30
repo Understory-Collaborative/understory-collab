@@ -73,6 +73,11 @@ should sit somewhere on that arc, not invent a competing structure.
   decode a figure of speech to know what to do next (this is also the COGA floor).
 - **Sentence case for headings** ("What we do"), matching the site. Title case is the
   exception; say so when you use it.
+- **Headings carry one idea in eight words or fewer.** A heading names the point; the
+  paragraph under it explains. When a heading needs a second clause, the clause goes in
+  the paragraph. Only headings get heading styles, so a paragraph is never set large and
+  bold to stand in for a title. The page's own h1 may run longer, up to about twelve
+  words.
 
 ### Forbidden (proposed — confirm with the brand owner)
 

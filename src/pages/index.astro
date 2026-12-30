@@ -3,159 +3,189 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import seedIcon from '../assets/noun-seed-6474297.svg'
 import sproutIcon from '../assets/noun-sprout-7907397.svg'
 import treeStepIcon from '../assets/noun-tree-201654.svg'
-import ucLogo from '../assets/UC_Logo.png'
+import { OFFICE_HOURS_REGISTER_URL, OFFICE_HOURS_WHEN } from '../data/officeHours'
 import '../views/Home.css'
 ---
-<BaseLayout description="When a project is late, a team is stuck, or your tooling has gotten away from you, we've worked through it before. Start wherever you're stuck.">
+<BaseLayout description="We're consultants who have built AI workflows for team after team. We'll work with your team to build ones that fit your business.">
+  {/* The page tells one story, for a leader outside engineering who's expected to use AI and
+      doesn't know where it's worth using: what we do, one we built, why it helped, the plan,
+      the outcome, and the door. Each section should hand the reader to the next one. */}
   <div class="home">
     <section class="home-hero" aria-labelledby="hero-heading">
       <div class="home-hero-content">
-        <div class="home-hero-text">
-          <h1 id="hero-heading" class="home-hero-title">
-            Stuck isn't failing. Let's get it moving.
-          </h1>
+        <h1 id="hero-heading" class="home-hero-title">
+          Put AI to work without becoming a developer.
+        </h1>
+        <div class="home-hero-side">
           <p class="home-hero-description">
-            Whether the project is late, the team is stuck, or the tooling has
-            gotten away from you, we've worked through it before. Start wherever
-            you are.
+            We're consultants who have built AI workflows for team after team. We'll work with
+            your team to build ones that fit your business, and teach your people how to keep them
+            going without us.
           </p>
-        </div>
-        <div class="home-hero-logo">
-          <img src={ucLogo.src} alt="Understory Collaborative" />
-        </div>
-      </div>
-    </section>
-
-    <section class="offerings" aria-labelledby="offerings-heading">
-      <div class="section-container">
-        <p class="section-eyebrow">What we do</p>
-        <h2 id="offerings-heading">Where are you stuck?</h2>
-        <ul class="offering-list" role="list">
-          <li class="offering">
-            <h3 class="offering-label">Design</h3>
-            <p class="offering-problem">
-              The scope keeps shifting, and I can't say what the first iteration
-              even is.
-            </p>
-            <a href="/offers/design" class="offering-link">How Design works</a>
-          </li>
-          <li class="offering">
-            <h3 class="offering-label">Build</h3>
-            <p class="offering-problem">
-              My team keeps missing, and I need to know if it can be turned
-              around.
-            </p>
-            <a href="/offers/build" class="offering-link">How Build works</a>
-          </li>
-          <li class="offering">
-            <h3 class="offering-label">Ship</h3>
-            <p class="offering-problem">
-              We could be shipping more frequently and too much is still done
-              by hand.
-            </p>
-            <a href="/offers/ship" class="offering-link">How Ship works</a>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="positioning" aria-labelledby="positioning-heading">
-      <div class="section-container">
-        <div class="positioning-layout">
-          <div class="positioning-content">
-            <h2 id="positioning-heading">Most help is only half the job</h2>
-            <p>
-              You've probably hired both halves of this job before. One shop builds
-              exactly what you spec and never asks whether it's the right thing to build.
-              One advisor arrives with a deck full of opinions and has never opened your
-              codebase. Neither leaves you better off than when they showed up.
-            </p>
-            <p>
-              We do both halves, and then we leave. That's technical product management.
-              We help you decide what to build and in what order, we sit with the team
-              that builds it, and we go once your team can run it without us.
-            </p>
+          <div class="home-actions">
+            <a href="/contact" class="btn btn-primary">Tell us what's going on</a>
+            <a href={OFFICE_HOURS_REGISTER_URL} class="btn btn-secondary">Free office hours</a>
           </div>
-          <aside class="office-hours-callout" aria-labelledby="office-hours-callout-heading">
-            <p class="section-eyebrow">Office hours</p>
-            <h3 id="office-hours-callout-heading">Do you have a specific question?</h3>
-            <p>
-              Thirty minutes with someone who's seen just about everything, for
-              the problem you can't take to your team or your boss.
-            </p>
-            <a href="/office-hours" class="btn btn-primary">See office hours</a>
-          </aside>
         </div>
       </div>
     </section>
 
-    <section class="forest-health" aria-labelledby="forest-health-heading">
+    <section class="dm-scene" aria-labelledby="dm-scene-heading">
       <div class="section-container">
-        <div class="forest-health-content">
-          <p class="section-eyebrow">Free self-assessment</p>
-          <h2 id="forest-health-heading">How Healthy Is Your Digital Forest?</h2>
+        <h2 id="dm-scene-heading">Here's one we built for customer support.</h2>
+        <p class="dm-intro">
+          The AI coaches the support agent on what's missing, then sends the ticket to the
+          right team. This conversation is an example.
+        </p>
+        <div class="dm-before">
+          <ol class="dm-pile dm-pile--steady" role="list" aria-label="Example conversation between a support agent and the AI">
+            <li class="dm dm--you"><span class="dm-meta">Support agent</span>Customer can't log in.</li>
+            <li class="dm dm--lead"><span class="dm-meta">AI</span>Which customer, and what do they see when they try? A title that says both will help the team find it.</li>
+            <li class="dm dm--you"><span class="dm-meta">Support agent</span>Riverside Clinic. The page goes blank after they enter their password.</li>
+            <li class="dm dm--lead"><span class="dm-meta">AI</span>Thanks, that's what the team needs. I sent the ticket to the login team's Slack channel.</li>
+          </ol>
+          <p class="dm-caption">
+            We scored the tickets with a rubric before and after. Three times as many were high
+            quality, and they closed sooner.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="workarounds" aria-labelledby="workarounds-heading">
+      <div class="section-container">
+        <h2 id="workarounds-heading">Your team has workarounds you've never heard about.</h2>
+        <div class="workarounds-story">
           <p>
-            Technical debt builds quietly, complexity grows, and a crisis can
-            arrive without warning. Knowing where your systems actually stand
-            is the first step toward changing it.
+            The support team in that example had a template for tickets. It had so many blanks
+            that people skipped some without noticing, and someone had to go ask them for the
+            rest. Then each team had to search a list to find the tickets meant for them.
           </p>
           <p>
-            Our free assessment shows where your team is struggling, whether
-            one system is on fire or the whole canopy has become a firestorm,
-            and points to where we can help.
+            With the AI agent, support could type everything they knew, and it asked about
+            whatever was missing. Every ticket came out in the same format and showed up in the
+            right team's Slack channel as soon as it was entered.
           </p>
-          <a href="/assessment" class="btn btn-primary">Take the assessment</a>
+        </div>
+        <div class="workarounds-why">
+          <p>
+            Making one task faster only helps that task. We start with what's hardest on
+            people: hunting for information, keeping too much in their heads, and switching
+            between tools all day. Take that away, and they have more attention for everything
+            else they do.
+          </p>
+          <p>
+            We study how people think and work together, so that's what we look for first.
+          </p>
         </div>
       </div>
     </section>
 
     <section class="how-we-work" aria-labelledby="how-we-work-heading">
       <div class="section-container">
-        <h2 id="how-we-work-heading">How we work</h2>
-        <ul class="work-grid" role="list">
-          <li class="work-step">
-            <img class="work-icon work-icon--seed" src={seedIcon.src} alt="" aria-hidden="true" />
-            <h3>Root</h3>
-            <p>
-              We begin by understanding your foundation. Through deep
-              discovery, we uncover the challenges, opportunities, and goals
-              that lie beneath the surface. This grounding ensures everything
-              we build has strong roots.
-            </p>
-          </li>
-          <li class="work-step">
-            <img class="work-icon work-icon--sprout" src={sproutIcon.src} alt="" aria-hidden="true" />
-            <h3>Rise</h3>
-            <p>
-              With a solid foundation, we begin building. Through
-              collaborative development and iterative refinement, your
-              solution takes shape. We work alongside your team, growing
-              together toward the outcome you defined.
-            </p>
-          </li>
-          <li class="work-step">
-            <img class="work-icon" src={treeStepIcon.src} alt="" aria-hidden="true" />
-            <h3>Flourish</h3>
-            <p>
-              We deliver solutions built to thrive. Beyond launch, we make sure
-              your team can maintain and evolve what we've built together. We
-              measure our work by whether your team can carry it forward without
-              us.
-            </p>
-          </li>
-        </ul>
+        <h2 id="how-we-work-heading">What working with us looks like</h2>
+      </div>
+      <ol class="work-grid" role="list">
+        <li class="work-step">
+          <span class="work-art work-art--root" aria-hidden="true" style={`--art: url(${seedIcon.src})`}></span>
+          <div class="section-container">
+            <h3><span class="work-stage">Root:</span> We find where the work gets stuck.</h3>
+            <h4>Every company has a Carol.</h4>
+            <p>At one company, setting up a new server took three months. We went through the work with everyone involved, and that's how we found Carol. Ten of the steps were manual, and only she knew how to do them. If she went on vacation, everything waited until she got back.</p>
+          </div>
+        </li>
+        <li class="work-step">
+          <span class="work-art" aria-hidden="true" style={`--art: url(${sproutIcon.src})`}></span>
+          <div class="section-container">
+            <h3><span class="work-stage">Rise:</span> We teach the skill or adjust the setup.</h3>
+            <h4>We all burn the toast sometimes.</h4>
+            <p>When something goes wrong, we don't go looking for someone to blame. We find out whether it's a skill or the toaster. If it's a skill, we teach your team how to make toast. If it's the toaster, we adjust the dials. You're the expert on your context, so we work it out alongside you.</p>
+          </div>
+        </li>
+        <li class="work-step">
+          <span class="work-art" aria-hidden="true" style={`--art: url(${treeStepIcon.src})`}></span>
+          <div class="section-container">
+            <h3><span class="work-stage">Flourish:</span> Your team runs it without us.</h3>
+            <h4>Then we leave, Mary Poppins style.</h4>
+            <p>Once your team doesn't need us, we go, and every tool we brought stays with them.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="outcome" aria-labelledby="outcome-heading">
+      <div class="section-container">
+        <h2 id="outcome-heading">Your team turns workarounds into solutions.</h2>
+        <div class="outcome-why">
+          <p>
+            They can work out what isn't working and why, then design a solution with the tools
+            we taught them to use. The work runs more smoothly, and they keep finding new ways
+            to use what they have.
+          </p>
+          <p>
+            New tools aren't so weird anymore, either, because your people have a way to learn
+            the next one on their own.
+          </p>
+        </div>
       </div>
     </section>
 
     <section class="cta-section" aria-labelledby="cta-heading">
       <div class="section-container">
-        <h2 id="cta-heading">Not sure which of these is you?</h2>
+        <h2 id="cta-heading">Tell us what's going on.</h2>
         <p>
-          Tell us what's going on in your own words, and we'll set up a
-          conversation to work out the scope together.
+          Send a note in your own words. One of us reads it and emails you back, and if
+          it's a good match, we set up a time to talk.
         </p>
-        <a href="/contact" class="btn btn-primary btn-large">Start a conversation</a>
+        <div class="home-actions">
+          <a href="/contact" class="btn btn-primary btn-large">Tell us what's going on</a>
+          <a href={OFFICE_HOURS_REGISTER_URL} class="btn btn-secondary btn-large cta-secondary">Free office hours</a>
+        </div>
+        <p class="cta-when">Office hours are {OFFICE_HOURS_WHEN.charAt(0).toLowerCase() + OFFICE_HOURS_WHEN.slice(1)}.</p>
       </div>
     </section>
   </div>
 </BaseLayout>
+
+<script>
+  // The conversation arrives one message at a time when it comes into view, the way it
+  // does in a real chat, and the result lands last. Without
+  // JavaScript, or for anyone who prefers reduced motion, the pile is simply there.
+  const pile = document.querySelector<HTMLElement>('.dm-pile')
+  const caption = document.querySelector<HTMLElement>('.dm-before .dm-caption')
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  if (pile && !reduceMotion && 'IntersectionObserver' in window && 'animate' in pile) {
+    const messages = [...pile.querySelectorAll<HTMLElement>('.dm')]
+    const pieces = caption ? [...messages, caption] : messages
+    const stepMs = 380
+
+    // Hide only once the page knows it can bring them back.
+    pieces.forEach((piece) => (piece.style.opacity = '0'))
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        observer.disconnect()
+        pieces.forEach((piece, index) => {
+          const isCaption = piece === caption
+          piece.style.opacity = ''
+          piece.animate(
+            [
+              { opacity: 0, transform: 'translateY(12px)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            {
+              duration: 300,
+              delay: index * stepMs + (isCaption ? 400 : 0),
+              easing: 'ease-out',
+              fill: 'backwards',
+            },
+          )
+        })
+      },
+      { threshold: 0.3 },
+    )
+    observer.observe(pile)
+  }
+</script>

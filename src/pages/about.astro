@@ -1,36 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
+import { AUTHORS } from '../data/authors'
+import LucideIcon from '../components/LucideIcon.astro'
 import '../views/About.css'
 
-const capabilities = [
-  { name: 'DevOps', description: 'CI/CD pipelines, infrastructure as code, monitoring and observability' },
-  { name: 'Design', description: 'User research, UX design, visual design, design systems' },
-  { name: 'Front End', description: 'React, Vue, Angular, responsive design, performance optimization' },
-  { name: 'Back End', description: 'APIs, microservices, databases, system architecture' },
-]
+// Published member profiles only; a draft stays off the About page until its person OKs it.
+const members = AUTHORS.filter((author) => !author.draft)
 
-const industries = [
-  {
-    name: 'Legal, Policy & Compliance',
-    description:
-      'Protected-data handling and compliance frameworks (SOC 2, HIPAA, FERPA, GDPR, NIST), plus high-stakes migrations and records systems that hold up under legal scrutiny.',
-  },
-  {
-    name: 'Consumer Products & Services',
-    description:
-      'Onboarding and adoption grounded in behavioral science, platform modernization, and integration strategy that turns signups into retention and lifts delivery velocity.',
-  },
-  {
-    name: 'Health & Safety',
-    description:
-      'Safety-critical reliability and HIPAA-bound delivery, with resilience built into how teams work, across healthcare DevOps and compliance-heavy operational systems.',
-  },
-  {
-    name: 'Education',
-    description:
-      'District-scale rostering and identity, standards-based integrations (LTI, OneRoster, SSO), and data consolidation for state reporting and adoption that sticks.',
-  },
-]
 ---
 <BaseLayout
   title="About"
@@ -39,75 +15,168 @@ const industries = [
   <div class="about">
     <section class="page-hero" aria-labelledby="about-heading">
       <div class="page-hero-content">
-        {/* FLAG: brand metaphor is the understory (beneath the canopy); confirm final hero wording with client */}
         <h1 id="about-heading">
-          The Understory Collaborative takes its name from the protective forest
-          layer that shelters vulnerable growth and creates the environment for a
-          rich diversity of life.
+          We're technical product managers who study how software teams talk to each other.
         </h1>
         <p class="page-hero-description">
-          Like the understory, we create the conditions for people and organizations
-          to flourish, through accessible, ethical technology and collaborative practice.
+          We take our name from the forest's understory, the layer that shelters new growth.
+          We create the conditions for your team to do its best work, and we leave once your
+          team can run it without us.
         </p>
       </div>
     </section>
 
-    <section class="about-intro" aria-labelledby="who-we-are-heading">
+    <section class="about-pain" aria-labelledby="pain-heading">
       <div class="section-container">
-        <h2 id="who-we-are-heading">Who we are</h2>
-        <div class="about-intro-copy">
-          <p>
-            We are technical product managers. We reject the idea that you're either a weak
-            generalist or a narrow specialist. It's a rare combination, and a hard one to do
-            well.
-          </p>
-          <p>
-            The work lives in the messy middle, and it takes someone who thrives there. That
-            person is a jack of all trades who works with real depth, from market research,
-            enablement, and go-to-market to reading the technical documentation and sitting
-            in a team's challenge reviews.
-          </p>
-          <p>
-            We've spent decades on both sides of that, across healthcare, transportation,
-            legal services, and beyond. When your project is behind or your team is stuck, we
-            come in, get it moving, and step back once your team can run it without us.
-          </p>
+        <h2 id="pain-heading">You've stopped believing the date.</h2>
+        <p class="about-lede">
+          Every status report says green. You ask when it'll ship, and you get a shrug, a new
+          date, or a meeting about the date. You can feel the project slipping, and nobody can
+          tell you why.
+        </p>
+      </div>
+    </section>
+
+    <section class="about-after" aria-labelledby="after-heading">
+      <div class="section-container">
+        <h2 id="after-heading">After we've worked together</h2>
+        <p class="about-lede">
+          You ask when it'll ship, and you get a date and a number: Jan 23, at 85% confidence,
+          with the 15 points it lost and what would win them back. Your engineers bring you a
+          problem the day they see it. Your team runs that same conversation after we've gone,
+          because we taught them how.
+        </p>
+      </div>
+    </section>
+
+    <section class="about-how" aria-labelledby="how-heading">
+      <div class="section-container">
+        <h2 id="how-heading">How we get you there</h2>
+        <ol class="how-list" role="list">
+          <li class="how-step">
+            <span class="how-icon"><LucideIcon name="message-square" size={32} /></span>
+            <h3>We listen to how your people talk.</h3>
+            <p>
+              We sit in your meetings, read your documents, and interview the people closest
+              to the problem. A few of the things we listen for are whether people build on
+              each other's ideas, push back with reasons, or agree just to end the meeting.
+            </p>
+          </li>
+          <li class="how-step">
+            <span class="how-icon"><LucideIcon name="search" size={32} /></span>
+            <h3>We find out if it's skill or safety.</h3>
+            <p>The team is missing a skill it can learn, or a safety only its leader can build.</p>
+          </li>
+          <li class="how-step">
+            <span class="how-icon"><LucideIcon name="gauge" size={32} /></span>
+            <h3>Everyone learns their part.</h3>
+            <p>
+              We give the team words for what they're seeing, like a confidence score, and
+              work with leaders on how they respond to bad news.
+            </p>
+          </li>
+          <li class="how-step">
+            <span class="how-icon"><LucideIcon name="graduation-cap" size={32} /></span>
+            <h3>We leave once you don't need us.</h3>
+            <p>Every tool we bring stays with your team.</p>
+          </li>
+          <li class="how-step">
+            <span class="how-icon"><LucideIcon name="trophy" size={32} /></span>
+            <h3>Even the best athletes have a coach.</h3>
+            <p>We look at systems, not individual people, from outside your organization.</p>
+          </li>
+          <li class="how-step">
+            <span class="how-icon"><LucideIcon name="target" size={32} /></span>
+            <h3>We won't tell you what you want to hear.</h3>
+            <p>We find the root cause wherever it is, and leaders change too.</p>
+          </li>
+          <li class="how-step">
+            <span class="how-icon"><LucideIcon name="calendar-check" size={32} /></span>
+            <h3>Every engagement has an end date.</h3>
+            <p>We scope the time and cost with you before we start.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="about-team" aria-labelledby="team-heading">
+      <div class="about-team-band">
+        <div class="section-container">
+          <h2 id="team-heading">Who you'll work with</h2>
+        </div>
+      </div>
+      <div class="about-team-body">
+        <div class="section-container">
+          <ul class="team-faces" role="list">
+            {members.map((member) => (
+              <li class="team-face">
+                <a href={`/about/${member.slug}`} class="team-face-link">
+                  {member.photo ? (
+                    <img class="team-photo" src={member.photo} alt={member.photoAlt || ''} width="180" height="180" loading="lazy" />
+                  ) : (
+                    <span class="team-photo team-photo--pending" aria-hidden="true">{member.name.charAt(0)}</span>
+                  )}
+                  <span class="team-name">{member.name}</span>
+                </a>
+                {member.role && <p class="team-role">{member.role}</p>}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
 
-    <section class="about-capabilities" aria-labelledby="capabilities-heading">
+    <section class="about-results" aria-labelledby="results-heading">
       <div class="section-container">
-        <h2 id="capabilities-heading">Technical capabilities</h2>
-        <p class="about-section-intro">
-          Our team covers the full stack: infrastructure, back end, front end, and design.
-        </p>
-        <ul class="capability-cards" role="list">
-          {capabilities.map((capability) => (
-            <li class="capability-card">
-              <h3>{capability.name}</h3>
-              <p>{capability.description}</p>
-            </li>
-          ))}
-        </ul>
+        <h2 id="results-heading">What we've solved before</h2>
+        <ol class="result-list" role="list">
+          <li class="result">
+            <h3 class="result-stat"><span class="result-number">80%</span> more exams running at once</h3>
+            <p>
+              When testing centers closed in 2020, a global testing company's remote exams had to
+              carry far more people than the platform was built for. We helped rebuild and
+              relaunch it in under four months, and dropped video connections fell by half.
+            </p>
+          </li>
+          <li class="result">
+            <h3 class="result-stat"><span class="result-number">100+</span> customer systems connected in one year</h3>
+            <p>
+              A software company's missing integrations were blocking sales. We owned the work
+              from choosing a vendor through the build, with one name on every handoff, and
+              integrations became a selling point.
+            </p>
+          </li>
+          <li class="result">
+            <h3 class="result-stat">
+              <span class="result-number" aria-hidden="true">8 → 4</span>
+              <span class="sr-only">8 products down to 4,</span>
+              <span aria-hidden="true">products,</span> and the two largest clients in the company's history
+            </h3>
+            <p>
+              A company needed a simpler product line, on 3 platforms instead of 6, before it
+              could win its two biggest deals. We helped consolidate it, and it won them.
+            </p>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <section class="about-industries" aria-labelledby="industries-heading">
+    <section class="about-research" aria-labelledby="research-heading">
       <div class="section-container">
-        <h2 id="industries-heading">Industry expertise</h2>
-        <p class="about-section-intro">
-          These are the industries where we've spent the most time, and we know what tends
-          to be hard in each.
-        </p>
-        <ul class="industry-cards" role="list">
-          {industries.map((industry) => (
-            <li class="industry-card">
-              <h3>{industry.name}</h3>
-              <p>{industry.description}</p>
-            </li>
-          ))}
-        </ul>
+        <h2 id="research-heading">The research behind how we work</h2>
+        <div class="about-intro-copy">
+          <p>
+            None of this is one consultant's instinct. One of our co-founders, <a href="/about/webs">dr. webs</a>,
+            holds a PhD from UNLV, where she ran a mixed-methods study of how software teams
+            solve problems together. Each step above is a repeatable process, and each one has
+            research and reasoning behind it.
+          </p>
+          <p>
+            We talk these problems through in public on our podcast, Between the Seams, so you
+            can hear how we think before you ever talk to us.
+          </p>
+          <a href="/podcast" class="about-research-link">Listen to Between the Seams</a>
+        </div>
       </div>
     </section>
 
