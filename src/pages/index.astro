@@ -7,9 +7,9 @@ import { OFFICE_HOURS_REGISTER_URL, OFFICE_HOURS_WHEN } from '../data/officeHour
 import '../views/Home.css'
 ---
 <BaseLayout description="We're consultants who have built AI workflows for team after team. We'll work with yours to build ones that fit your business.">
-  {/* The page tells one story, for a leader whose software project is stuck: the problem,
-     how it feels, why it happens, why us, the plan, the outcome, and the door. Each section
-     should hand the reader to the next one. */}
+  {/* The page tells one story, for a leader outside engineering who's expected to use AI and
+      doesn't know where it's worth using: what we do, one we built, why it helped, the plan,
+      the outcome, and the door. Each section should hand the reader to the next one. */}
   <div class="home">
     <section class="home-hero" aria-labelledby="hero-heading">
       <div class="home-hero-content">
@@ -51,41 +51,32 @@ import '../views/Home.css'
       </div>
     </section>
 
-    <section class="causes" aria-labelledby="causes-heading">
+    <section class="workarounds" aria-labelledby="workarounds-heading">
       <div class="section-container">
-        <h2 id="causes-heading">It usually breaks in one of three places.</h2>
-        <p class="causes-intro">
-          We study how software teams talk to each other, and our research and our past work
-          point to the same three. Your context is your own, so what we find in your team
-          shapes how we approach it.
-        </p>
-        <ol class="cause-list" role="list">
-          <li class="cause">
-            <h3>The team is afraid to report what's wrong.</h3>
-            <p class="cause-proof">
-              We coached a leader to tell his people he'd heard their feedback, and what
-              he was doing about it. Soon they were bringing problems to him first.
-              <a href="/blog/two-reasons-green" class="cause-link">Read how we tell which</a>
-            </p>
-          </li>
-          <li class="cause">
-            <h3>The team doesn't have the words yet.</h3>
-            <p class="cause-proof">
-              We worked with a product owner who couldn't put her read on a project into
-              words, and gave her a confidence score to talk through. The project
-              shipped on time, without the date shifting again.
-              <a href="/blog/two-reasons-green" class="cause-link">Read how we tell which</a>
-            </p>
-          </li>
-          <li class="cause">
-            <h3>The message gets lost in the handoffs.</h3>
-            <p class="cause-proof">
-              We ask who owns the problem. If you get a name, the problem is inside a team. If
-              you get a meeting, it's in a handoff.
-              <a href="/podcast/where-projects-break-down" class="cause-link">Hear the episode</a>
-            </p>
-          </li>
-        </ol>
+        <h2 id="workarounds-heading">Your team has workarounds you've never heard about.</h2>
+        <div class="workarounds-story">
+          <p>
+            The support team in that example had a template for tickets. It had so many blanks
+            that people skipped some without noticing, and someone had to go ask them for the
+            rest. Then each team had to search a list to find the tickets meant for them.
+          </p>
+          <p>
+            With the AI agent, support could type everything they knew, and it asked about
+            whatever was missing. Every ticket came out in the same format and showed up in the
+            right team's Slack channel as soon as it was entered.
+          </p>
+        </div>
+        <div class="workarounds-why">
+          <p>
+            Making one task faster only helps that task. We start with what's hardest on
+            people: hunting for information, keeping too much in their heads, and switching
+            between tools all day. Take that away, and they have more attention for everything
+            else they do.
+          </p>
+          <p>
+            We study how people think and work together, so that's what we look for first.
+          </p>
+        </div>
       </div>
     </section>
 
@@ -99,7 +90,7 @@ import '../views/Home.css'
           <div class="section-container">
             <p class="work-stage">Root</p>
             <h3>We listen to how your people talk.</h3>
-            <p>Leaders to the team, leaders to the tech lead, and team to team. A few of the things we listen for are whether people build on each other's ideas, push back with reasons, or agree just to end the meeting. Together, the patterns tell us which of the three it is.</p>
+            <p>We go through the work with the people who do it, and listen for whether they push back with reasons or agree just to end the meeting. At one company, setting up a new server took three months, and that's how we found Carol. Ten of the steps were manual, and only she knew how to do them.</p>
           </div>
         </li>
         <li class="work-step">
